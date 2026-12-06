@@ -29,7 +29,8 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       (2026-12-06: `src/binning.py`, `scripts/make_bins.py`, `tests/test_binning.py`; summary in `results/bins_summary.csv`.
       Monday 10 s bins cover 08:55:50–17:01:30 = 2,915 bins (8.10 h), 9 empty. Service-port counts still open: chosen
       from Monday fitting data after D2.)
-- [ ] Reference labels per bin (>= 1 attack flow starting in the bin) and **reference episodes** (gap <= 20 s). Print episode counts per day/attack.
+- [x] Reference labels per bin (>= 1 attack flow starting in the bin) and **reference episodes** (gap <= 20 s). Print episode counts per day/attack.
+      (2026-12-06: `src/episodes.py`, `scripts/make_episodes.py`, `results/episodes_audit.md`; 186 combined episodes.)
 - [ ] Audit isolated positive bins outside documented attack intervals; fix the minimum-flow rule for tiny episodes (D3).
 - [x] Monday: verify coverage, split into fitting and calibration partitions (D2). Fit scaler + PCA (95 %) on fitting only; save them.
       (2026-12-06: boundary 13:00:00 → fitting 1,465 / calibration 1,450 bins at 10 s. Service ports 53, 443, 80, 123
@@ -55,6 +56,8 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 - [ ] `scoring.py`: level-wise residuals, energy, `log(1+energy)`, median/MAD normalisation from calibration windows only.
 - [ ] Primary score = max over levels 2+ and the remainder (record the source); sum aggregation as a secondary option.
 - [ ] Threshold = 95th percentile on calibration scores; threshold-stability report (early vs late half).
+      Note (2026-12-06): Monday morning (fitting) is busier than the afternoon (calibration): median flows per 10 s bin
+      50–115 per half hour before 13:00 vs 24–72 after. Check and report whether this shifts calibration scores; do not tune it away.
 - [ ] Persistence (2 bins) and merging (<= 2 bins) into alarm episodes; detection time rule.
 - [ ] Level-1 ablation switch (included vs excluded).
 - [ ] Show the user: score time series with threshold and attack intervals for one validation day.
