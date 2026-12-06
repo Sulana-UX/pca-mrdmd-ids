@@ -172,7 +172,12 @@ def main():
 
     w("### 2b. Exact duplicate rows (all 84 columns identical)\n")
     w(md_table(pd.DataFrame(dup_rows)) + "\n" if dup_rows else "None.\n")
-    w("Rule: not decided yet (keep or drop). Counted here; the decision and its reason will be recorded in this section.\n")
+    w("Rule (decided by the group 2026-12-06): **keep** all rows; the loader drops none. Reasons: (1) two identical rows can "
+      "be two real flows that the flow exporter summarised identically (a port scan sends many near-identical probes), "
+      "so dropping them could under-count real traffic; (2) Thursday is a held-out test day and is changed as little as "
+      "possible. Checked 2026-12-06: all 3,141 Thursday copies come from 192.168.10.8 inside the 15:04-15:45 scan "
+      "interval of section 2a (3.0 % of the 104,523 rows in that interval), so they only affect bins whose evaluation "
+      "treatment is decided with the supervisor anyway.\n")
 
     w("## 3. Missing and infinite values\n")
     w(md_table(pd.DataFrame(nan_rows)) + "\n" if nan_rows else "No missing (NaN) values in any column.\n")
@@ -227,7 +232,6 @@ def main():
       "DoS slowloris and PortScan in section 7).")
     w("- Near-constant tolerance (Monday fitting data).")
     w("- Supervised train/validation boundary, from schedule and label counts only.")
-    w("- Exact duplicate rows: keep or drop (section 2b).")
     w("- Thursday Infiltration port scan labelled BENIGN: evaluation treatment, with the supervisor, before M5 (section 2a).")
 
     log_path = PROJECT_ROOT / d["results_dir"] / "cleaning_log.md"

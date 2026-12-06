@@ -20,11 +20,15 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       documented schedule and print a table (day, attack, documented, observed, difference). Save to `results/offset_check.csv`.
 - [x] Per-day label counts (incl. `X - Attempted`), negative/invalid durations, NaN/inf, constant and duplicate features.
       Write everything to a **cleaning log** (`results/cleaning_log.md`). (`scripts/cleaning_audit.py`, 2026-12-06)
-- [ ] Decide: exact duplicate rows (3,141 Thu, 2 Fri) keep or drop.
+- [x] Decide: exact duplicate rows (3,141 Thu, 2 Fri) keep or drop. **Keep** (2026-12-06; all Thursday copies are inside
+      the 15:04-15:45 scan interval; reasons in cleaning log §2b).
 - [ ] Supervisor: Thursday Infiltration port scan (73,456 flows from 192.168.10.8, 15:04-15:45) labelled BENIGN —
       evaluation treatment must be fixed before M5 (cleaning log §2a).
 - [x] Resolve discrepancy **D1** (attempted-label policy) with the user; implement as a config switch.
-- [ ] Build 10 s bins (and 60 s) for Monday–Friday with the features in `CLAUDE.md` §4, zero-fill empty bins, mark them.
+- [x] Build 10 s bins (and 60 s) for Monday–Friday with the features in `CLAUDE.md` §4, zero-fill empty bins, mark them.
+      (2026-12-06: `src/binning.py`, `scripts/make_bins.py`, `tests/test_binning.py`; summary in `results/bins_summary.csv`.
+      Monday 10 s bins cover 08:55:50–17:01:30 = 2,915 bins (8.10 h), 9 empty. Service-port counts still open: chosen
+      from Monday fitting data after D2.)
 - [ ] Reference labels per bin (>= 1 attack flow starting in the bin) and **reference episodes** (gap <= 20 s). Print episode counts per day/attack.
 - [ ] Audit isolated positive bins outside documented attack intervals; fix the minimum-flow rule for tiny episodes (D3).
 - [ ] Monday: verify coverage, split into fitting and calibration partitions (D2). Fit scaler + PCA (95 %) on fitting only; save them.
