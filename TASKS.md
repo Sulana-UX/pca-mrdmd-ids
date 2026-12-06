@@ -6,9 +6,13 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 ## Phase 0 — Setup (first session)
 - [x] Create a Python virtual environment; install `numpy pandas scipy scikit-learn matplotlib pyyaml pytest pydmd`. (2026-12-06, pinned in `requirements.txt`)
 - [x] `git init`, check `.gitignore` keeps raw data and results out of git. (2026-12-06)
-- [ ] Put the raw Engelen CSVs under `data/raw/` (moved there 2026-12-06). Print row counts and column names for each day.
-- [ ] Add `configs/default.yaml` with every parameter from `CLAUDE.md` §4. Code reads parameters only from this file.
-- [ ] Confirm with the user: raw data path, Python version, whether they want notebooks or scripts as the main workflow.
+- [x] Put the raw Engelen CSVs under `data/raw/` (moved there 2026-12-06). Print row counts and column names for each day.
+      (`scripts/check_raw_files.py`: 84 columns in every file, all 12 needed columns present; line counts
+      Mon 371,749 · Tue 322,003 · Wed 496,779 · Thu 362,368 · Fri 547,915 — to be re-confirmed by the Phase 1 loader.)
+- [x] Add `configs/default.yaml` with every parameter from `CLAUDE.md` §4. Code reads parameters only from this file.
+      (2026-12-06; undecided values are `null` and are fixed in Phase 1 / M2.)
+- [x] Confirm with the user: raw data path (`data/raw/`), Python 3.12.0, **scripts** as the main workflow (notebooks for viewing only).
+      D1 resolved: attempted labels = attack (primary). Final proposal = `docs/RESEARCH_PROPOSAL_Group15_final.pdf`.
 
 ## Phase 1 — Data audit and time bins (Objective 1, milestone M1)
 - [ ] Reproducible loader: parse timestamps (`%d/%m/%Y %I:%M:%S %p`), sort, apply the offset as a config value.

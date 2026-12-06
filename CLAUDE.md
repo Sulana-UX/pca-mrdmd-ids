@@ -1,7 +1,7 @@
 # CLAUDE.md — Project brief for the coding agent
 
 Read this file fully before doing anything. It replaces a long earlier chat that you cannot see.
-If something here conflicts with the accepted proposal (`docs/RESEARCH_PROPOSAL_Group15_accepted.pdf`,
+If something here conflicts with the accepted proposal (`docs/RESEARCH_PROPOSAL_Group15_final.pdf`, the final submitted version,
 `docs/03_methodology.tex`), the proposal wins. Tell the user about the conflict instead of silently choosing.
 
 ---
@@ -52,7 +52,7 @@ features, 120-minute window, expanding causal-window analysis, **any additional 
 
 - Dataset: **Engelen et al. (2021) regenerated CIC-IDS2017**, files `Monday-WorkingHours.csv` ... `Friday-WorkingHours.csv`
   (from `dataset.zip`). On the user's machine the raw CSVs are in `D:\dataset\research_group15\data\raw\`
-  (moved there on 2026-12-06). `archive\IIT_GROUP_15.pdf` is an unidentified PDF kept for reference. Raw data is never committed to git (see `.gitignore`) and is not redistributed.
+  (moved there on 2026-12-06). Raw data is never committed to git (see `.gitignore`) and is not redistributed.
 - Original attack schedule: CIC-IDS2017 page (Sharafaldin et al., 2018). Monday = benign only.
 - Used columns: `Src IP, Dst IP, Dst Port, Timestamp, Label, Flow Duration, Total Fwd Packet, Total Bwd packets,
   Total Length of Fwd Packet, Total Length of Bwd Packet, SYN Flag Count, RST Flag Count`
@@ -166,9 +166,9 @@ Never tune on the held-out test days.
 
 ## 8. Known discrepancies and open points (resolve with the user)
 
-- **D1 — attempted labels.** The proposal says `X - Attempted` labels are **treated as attacks in the primary analysis**
-  (excluding or reclassifying them is a *secondary* analysis). The prototype script does the **opposite** (not counted as
-  attacks, reported in `attempted_frac`). Add a config switch; default must follow the proposal; ask the user to confirm.
+- **D1 — attempted labels. RESOLVED 2026-12-06:** user confirmed the proposal policy. Config `labels.attempted_as_attack: true`
+  (primary); `false` only as the secondary analysis. The prototype script did the opposite; the new loader must follow the config.
+  Still to do: read the relevant part of Engelen et al. (2021) to confirm what the paper says before citing it for this choice.
 - **D2 — Monday coverage.** The ~4 h + ~4 h Monday split must be checked against the real coverage of the Monday file.
 - **D3 — thresholds for tiny episodes.** The minimum flows per reference episode is "fixed after label auditing": do the audit first.
 - **D4 — ethics.** The proposal states that no ethics determination has been made and no approval is claimed. The group

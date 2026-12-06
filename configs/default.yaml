@@ -1,0 +1,154 @@
+# =====================================================================
+# Group 15 — PCA + Hankel mrDMD intrusion detection: default configuration
+# Single source of truth for every parameter. Code reads numbers ONLY from here.
+# Source of every value: docs/RESEARCH_PROPOSAL_Group15_final.pdf (Chapter 3).
+# A copy is frozen to results/frozen_config.yaml at milestone M5, BEFORE Thursday/Friday testing.
+# `null` = not decided yet; the comment says when and how it will be fixed. Never fill these by guessing.
+# =====================================================================
+
+seed: 42
+
+# ---------------------------------------------------------------------
+# Data (Objective 1)
+# ---------------------------------------------------------------------
+data:
+  raw_dir: data/raw
+  bins_dir: data/bins
+  results_dir: results
+  days: [Monday, Tuesday, Wednesday, Thursday, Friday]
+  file_pattern: "{day}-WorkingHours.csv"
+  columns:                       # exact spellings of the Engelen et al. (2021) files
+    - Src IP
+    - Dst IP
+    - Dst Port
+    - Timestamp
+    - Label
+    - Flow Duration
+    - Total Fwd Packet
+    - Total Bwd packets
+    - Total Length of Fwd Packet
+    - Total Length of Bwd Packet
+    - SYN Flag Count
+    - RST Flag Count
+  timestamp_format: "%d/%m/%Y %I:%M:%S %p"
+  # Pilot observation: regenerated timestamps are +5 h vs the documented schedule.
+  # NOT verified yet: Phase 1 offset check must confirm it for every attack on every day (results/offset_check.csv).
+  timestamp_shift_hours: -5
+  timestamp_shift_verified: false
+  clip_negative_duration: true   # clip Flow Duration at 0, count is written to the cleaning log
+
+# ---------------------------------------------------------------------
+# Labels (D1 resolved 2026-12-06: follow the proposal)
+# ---------------------------------------------------------------------
+labels:
+  benign_label: BENIGN
+  attempted_suffix: "Attempted"
+  attempted_as_attack: true      # primary analysis. false = secondary analysis only
+  # Primary positive bin: >= 1 attack-labelled flow STARTING in the bin
+  bin_positive_min_attack_flows: 1
+
+# ---------------------------------------------------------------------
+# Time binning and features
+# ---------------------------------------------------------------------
+binning:
+  bin_size: 10s                  # primary
+  bin_size_secondary: 60s        # secondary sensitivity analysis
+  zero_fill_empty_bins: true     # regular sampling for DMD
+  exclude_empty_bins_from_metrics: true
+
+features:
+  per_bin:                       # from the prototype script; extend only with documented reasons
+    - flows
+    - fwd_pkts
+    - bwd_pkts
+    - fwd_bytes
+    - bwd_bytes
+    - mean_dur_us
+    - syn_count
+    - rst_count
+    - uniq_src_ip
+    - uniq_dst_ip
+    - uniq_dst_port
+  service_ports: []              # "selected service-port counts": to be chosen in Phase 1 from Monday fitting data only
+  log1p_transform: true          # log(1 + x) for heavy-tailed counts and totals
+  # Near-constant feature tolerance: fixed on Monday fitting data before held-out evaluation (Phase 1)
+  near_constant_tolerance: null
+
+# ---------------------------------------------------------------------
+# Monday partitions (D2: verify against real Monday coverage in Phase 1)
+# ---------------------------------------------------------------------
+monday_split:
+  fitting_hours_approx: 4
+  calibration_hours_approx: 4
+  fitting_start: null            # fixed after Monday coverage audit (Phase 1)
+  fitting_end: null
+  calibration_start: null
+  calibration_end: null
+
+# ---------------------------------------------------------------------
+# PCA (fit on Monday fitting partition ONLY)
+# ---------------------------------------------------------------------
+pca:
+  explained_variance: 0.95       # primary
+  explained_variance_secondary: [0.90, 0.99]
+  standardise_before_pca: true
+
+# ---------------------------------------------------------------------
+# Hankel-DMD and mrDMD (Objective 2). D5: nominal values, justify in M2 feasibility check
+# ---------------------------------------------------------------------
+window:
+  length_minutes: 60             # 360 snapshots at 10 s (primary)
+  length_minutes_secondary: 30   # 180 snapshots at 10 s
+  contained_in_partition: true   # windows never cross partitions or days
+  exclude_incomplete_start_windows: true
+
+hankel:
+  delay_fraction: 0.20           # ~20 % of window snapshots (primary)
+  delay_fraction_secondary: 0.10
+
+mrdmd:
+  max_levels: 5                  # 360 snapshots -> 5; 180 -> 4; 60 -> 2 (deepest segment > 16 snapshots)
+  min_segment_snapshots: 17      # "more than 16"
+  slow_freq_threshold_rad: 0.7853981633974483   # pi/4 rad per snapshot (nominal)
+  subsampling_factor: 4          # nominal
+  rank_method: gavish_donoho
+  rank_cap: null                 # computational cap: documented after the M2 feasibility check
+
+# ---------------------------------------------------------------------
+# Scoring and alarms (Objective 3)
+# ---------------------------------------------------------------------
+scoring:
+  include_level1: false          # primary: level 1 = local background. true = core ablation
+  score_remainder: true          # unresolved remainder is its own category, not a level
+  energy_log1p: true             # log(1 + sum of squares / n_PCs)
+  mad_scale: 1.4826
+  mad_eps: 1.0e-9
+  aggregation: max               # primary. "sum" = secondary
+  threshold_percentile: 95       # on Monday calibration scores. 99 = secondary
+  threshold_percentile_secondary: 99
+
+alarms:
+  persistence_bins: 2            # primary. 1, 3, 6 = secondary
+  persistence_bins_secondary: [1, 3, 6]
+  merge_gap_bins: 2
+
+# ---------------------------------------------------------------------
+# Evaluation (Objective 4)
+# ---------------------------------------------------------------------
+evaluation:
+  test_days: [Thursday, Friday]  # held-out: touched ONCE, after M5 freeze
+  # Supervised train/validation boundary on pre-test days: fixed from attack schedule + label counts
+  # BEFORE any validation performance is looked at (Phase 1).
+  train_validation_boundary: null
+  episode_gap_seconds: 20        # reference episodes: attack flows grouped by start time
+  min_flows_per_episode: null    # D3: fixed after the label audit (Phase 1)
+  combine_overlapping_episodes: true
+  post_attack_tail_minutes: 60   # = analysis window length
+  wilson_confidence: 0.95        # level not stated in the proposal; 95 % is the convention (confirm with supervisor)
+
+baselines:
+  random_forest:
+    class_weight: balanced       # primary. null (unweighted) = secondary
+    time_blocked_validation: true
+  pca_spe: true
+  single_level_dmd: true

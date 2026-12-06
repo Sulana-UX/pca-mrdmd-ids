@@ -11,6 +11,3 @@ __pycache__/
 .pytest_cache/
 .venv/
 .ipynb_checkpoints/
-
-# Unidentified reference files kept locally only
-archive/
