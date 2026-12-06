@@ -40,7 +40,9 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 - [x] Decide and record the supervised train/validation boundary from attack schedule and label counts (not validation performance).
       (2026-12-06: train = Tuesday, validation = Wednesday, whole days; `DECISIONS.md` E1. Supervisor: optional
       secondary RF refit on Tue + Wed with frozen settings.)
-- [ ] Show the user: plots of Monday–Friday traffic with attack intervals, and the PCA explained-variance curve.
+- [x] Show the user: plots of Monday–Friday traffic with attack intervals, and the PCA explained-variance curve.
+      (2026-12-06: `scripts/plot_traffic.py` → `results/figures/traffic_overview.png`, `traffic_<day>.png`;
+      observations in `DECISIONS.md` F.)
 
 ## Phase 2 — Early feasibility check (milestone M2)
 - [ ] Pick a short period containing a documented DoS episode (Wednesday).

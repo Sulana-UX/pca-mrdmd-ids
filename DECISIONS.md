@@ -72,7 +72,12 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 
 ### B1. Bin size and assignment
 - **What:** 10 s bins (primary), 60 s (secondary). A flow belongs to the bin in which it **starts**.
-- **Why:** Proposal. Bin start times are aligned to whole 10 s / 60 s marks.
+- **Why:** Proposal. Bin start times are aligned to whole 10 s / 60 s marks. Reasons to give in the report:
+  (1) flows arrive at irregular times; DMD needs a regularly sampled series, which binning gives;
+  (2) 10 s is a middle ground: on Monday fitting bins the median bin has 81 flows (enough to show a pattern), while
+  short attack bursts still stand out (e.g. a Wednesday Hulk episode lasts 4 s, 11:07:17–11:07:21) and alarms are
+  not delayed by long bins; (3) a 60-min analysis window has 360 snapshots at 10 s but only 60 at 60 s, so 10 s
+  leaves room for more mrDMD levels. 10 s vs 60 s is compared as a secondary analysis.
 - **Evidence:** `results/bins_summary.csv` (`scripts/make_bins.py`). Every flow and attack flow is kept (checked in the script).
 
 ### B2. Empty bins
@@ -195,6 +200,17 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
   training (proposal: seen vs unseen analysis).
 - **Open (supervisor):** may a secondary RF be refitted on Tuesday + Wednesday with the settings frozen from validation,
   before testing? (Proposal says class weights come from training data only.) Primary result stays Tuesday-only.
+
+---
+
+## F. Observations from the traffic plots (descriptive, not used to choose any setting)
+- **Figures:** `results/figures/traffic_overview.png`, `traffic_<day>.png` (`scripts/plot_traffic.py`), 10 s bins, log scale.
+- Large-volume attacks stand far above normal traffic: Wednesday DoS Hulk (up to 3,166 flows in one bin; normal
+  Wednesday median 43), Friday PortScan and DDoS.
+- Low-volume attacks sit inside normal variation in the total flow count: Tuesday FTP/SSH-Patator and Thursday web
+  attacks, Friday Bot (median attack flows per positive bin: FTP 10, SSH 9, web brute force 6, XSS 6, Bot 4). Whether other features (SYN, RST, distinct ports) or deeper mrDMD
+  levels reveal them is a question for the results, not something to tune.
+- Thursday 15:04–15:45 (scan labelled BENIGN, A8) is visibly busier than the surrounding hours.
 
 ---
 
