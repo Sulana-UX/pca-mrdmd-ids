@@ -174,7 +174,9 @@ Never tune on the held-out test days.
   right practice to future research. So the paper is the source of the label, **not** support for treating it as attack.
   The proposal's wording cites them next to the attack policy: raise this with the supervisor; the report must justify the
   primary choice on its own grounds (bin-level detector sees aggregated campaign traffic, not isolated flows) and keep the
-  `false` secondary analysis. Paper's Table I: 447,362 Attempted flows vs ~434k final attack flows (to be checked on our files).
+  `false` secondary analysis. Paper's Table I lists 447,362 Attempted flows, but **our files contain only 9,144 Attempted
+  flows vs 433,977 attack flows** (label counts, 2026-12-06; total 2,100,814 rows vs ~2.7M in the paper's table), so our
+  `dataset.zip` release differs from the paper's Table I and the D1 choice affects few flows. Do not quote Table I as our counts.
 - **Attack time frames.** Engelen et al. state that the time frames on the CIC dataset page are not precise and that they tuned
   them; their tuned frames are in the extended documentation (their ref. [10], `downloads.distrinet-research.be/WTMC2021`).
   Use that as a second reference in the Phase 1 offset check. They also report that the **DoS Hulk** tool was misimplemented

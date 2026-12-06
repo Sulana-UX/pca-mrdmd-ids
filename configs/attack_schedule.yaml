@@ -1,0 +1,74 @@
+# Documented CIC-IDS2017 attack schedule, used ONLY for the timestamp-offset check and for plots.
+# Times are local clock times exactly as published; neither source states a time zone.
+#
+# cic:     https://www.unb.ca/cic/datasets/ids-2017.html (Sharafaldin et al., 2018), read 2026-12-06.
+#          Where an attack has several sub-steps (Infiltration, PortScan) the envelope from the first
+#          start to the last end is used here; sub-steps are listed in `cic_substeps` for reference.
+# engelen: tuned windows from Engelen et al. (2021) extended documentation,
+#          https://intrusion-detection.distrinet-research.be/WTMC2021/extended_doc.html, read 2026-12-06.
+#          The authors say the CIC frames "are not entirely accurate" and they tuned them for labelling.
+#
+# `label` is the base label in the regenerated files (an "X - Attempted" label has base label X).
+
+attacks:
+  - label: FTP-Patator
+    day: Tuesday
+    cic: ["09:20", "10:20"]
+    engelen: ["09:17:00", "10:30:00"]
+  - label: SSH-Patator
+    day: Tuesday
+    cic: ["14:00", "15:00"]
+    engelen: ["13:00:00", "16:11:00"]
+
+  - label: DoS slowloris
+    day: Wednesday
+    cic: ["09:47", "10:10"]
+    engelen: ["02:23:00", "10:12:59"]   # start written "02:23:00 AM" on the page; probably a typo, kept as published
+  - label: DoS Slowhttptest
+    day: Wednesday
+    cic: ["10:14", "10:35"]
+    engelen: ["10:13:00", "10:38:00"]
+  - label: DoS Hulk
+    day: Wednesday
+    cic: ["10:43", "11:00"]
+    engelen: ["10:39:00", "11:09:00"]
+  - label: DoS GoldenEye
+    day: Wednesday
+    cic: ["11:10", "11:23"]
+    engelen: ["11:10:00", "11:23:00"]
+  - label: Heartbleed
+    day: Wednesday
+    cic: ["15:12", "15:32"]
+    engelen: ["15:11:00", "15:33:00"]
+
+  - label: Web Attack - Brute Force
+    day: Thursday
+    cic: ["09:20", "10:00"]
+    engelen: ["09:10:00", "10:12:00"]
+  - label: Web Attack - XSS
+    day: Thursday
+    cic: ["10:15", "10:35"]
+    engelen: ["10:13:00", "10:37:00"]
+  - label: Web Attack - Sql Injection
+    day: Thursday
+    cic: ["10:40", "10:42"]
+    engelen: ["10:39:00", "10:45:00"]
+  - label: Infiltration
+    day: Thursday
+    cic: ["14:19", "15:45"]
+    cic_substeps: ["14:19", "14:20-14:21", "14:33-14:35", "14:53-15:00", "15:04-15:45"]
+    engelen: ["14:15:00", "15:50:00"]
+
+  - label: Bot
+    day: Friday
+    cic: ["10:02", "11:02"]
+    engelen: ["09:30:00", "12:59:59"]
+  - label: PortScan
+    day: Friday
+    cic: ["13:55", "15:29"]
+    cic_substeps: ["13:55-14:35 firewall rule on (12 scans)", "14:51-15:29 firewall rules off (15 scans)"]
+    engelen: ["12:30:00", "15:40:00"]
+  - label: DDoS
+    day: Friday
+    cic: ["15:56", "16:16"]
+    engelen: ["15:40:00", "16:30:00"]

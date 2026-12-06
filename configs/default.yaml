@@ -31,10 +31,11 @@ data:
     - SYN Flag Count
     - RST Flag Count
   timestamp_format: "%d/%m/%Y %I:%M:%S %p"
-  # Pilot observation: regenerated timestamps are +5 h vs the documented schedule.
-  # NOT verified yet: Phase 1 offset check must confirm it for every attack on every day (results/offset_check.csv).
+  # Regenerated timestamps are +5 h vs the documented schedule.
+  # Verified 2026-12-06 by scripts/offset_check.py (results/offset_check.csv): -5 h is the only whole-hour shift
+  # that puts 100 % of the flows of all 14 documented attacks inside the Engelen et al. tuned windows.
   timestamp_shift_hours: -5
-  timestamp_shift_verified: false
+  timestamp_shift_verified: true
   clip_negative_duration: true   # clip Flow Duration at 0, count is written to the cleaning log
 
 # ---------------------------------------------------------------------

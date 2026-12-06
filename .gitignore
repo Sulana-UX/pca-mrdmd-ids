@@ -11,3 +11,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 .ipynb_checkpoints/
+
+# Copyrighted papers: kept locally, not committed
+docs/papers/

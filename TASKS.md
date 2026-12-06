@@ -15,8 +15,8 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       D1 resolved: attempted labels = attack (primary). Final proposal = `docs/RESEARCH_PROPOSAL_Group15_final.pdf`.
 
 ## Phase 1 — Data audit and time bins (Objective 1, milestone M1)
-- [ ] Reproducible loader: parse timestamps (`%d/%m/%Y %I:%M:%S %p`), sort, apply the offset as a config value.
-- [ ] **Offset check script:** for every attack interval on every day, compare the first/last labelled flow time with the
+- [x] Reproducible loader: parse timestamps (`%d/%m/%Y %I:%M:%S %p`), sort, apply the offset as a config value. (`src/loader.py`)
+- [x] **Offset check script** (`scripts/offset_check.py`, 2026-12-06: -5 h confirmed for all 14 attacks; schedule in `configs/attack_schedule.yaml`): for every attack interval on every day, compare the first/last labelled flow time with the
       documented schedule and print a table (day, attack, documented, observed, difference). Save to `results/offset_check.csv`.
 - [ ] Per-day label counts (incl. `X - Attempted`), negative/invalid durations, NaN/inf, constant and duplicate features.
       Write everything to a **cleaning log** (`results/cleaning_log.md`).
