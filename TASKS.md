@@ -1,0 +1,70 @@
+# TASKS.md — ordered work plan
+
+Tick items as they are done. Each phase ends with something the user can see (a file, a plot, a printed table).
+Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinhala with English technical terms.
+
+## Phase 0 — Setup (first session)
+- [x] Create a Python virtual environment; install `numpy pandas scipy scikit-learn matplotlib pyyaml pytest pydmd`. (2026-12-06, pinned in `requirements.txt`)
+- [x] `git init`, check `.gitignore` keeps raw data and results out of git. (2026-12-06)
+- [ ] Put the raw Engelen CSVs under `data/raw/` (moved there 2026-12-06). Print row counts and column names for each day.
+- [ ] Add `configs/default.yaml` with every parameter from `CLAUDE.md` §4. Code reads parameters only from this file.
+- [ ] Confirm with the user: raw data path, Python version, whether they want notebooks or scripts as the main workflow.
+
+## Phase 1 — Data audit and time bins (Objective 1, milestone M1)
+- [ ] Reproducible loader: parse timestamps (`%d/%m/%Y %I:%M:%S %p`), sort, apply the offset as a config value.
+- [ ] **Offset check script:** for every attack interval on every day, compare the first/last labelled flow time with the
+      documented schedule and print a table (day, attack, documented, observed, difference). Save to `results/offset_check.csv`.
+- [ ] Per-day label counts (incl. `X - Attempted`), negative/invalid durations, NaN/inf, constant and duplicate features.
+      Write everything to a **cleaning log** (`results/cleaning_log.md`).
+- [ ] Resolve discrepancy **D1** (attempted-label policy) with the user; implement as a config switch.
+- [ ] Build 10 s bins (and 60 s) for Monday–Friday with the features in `CLAUDE.md` §4, zero-fill empty bins, mark them.
+- [ ] Reference labels per bin (>= 1 attack flow starting in the bin) and **reference episodes** (gap <= 20 s). Print episode counts per day/attack.
+- [ ] Audit isolated positive bins outside documented attack intervals; fix the minimum-flow rule for tiny episodes (D3).
+- [ ] Monday: verify coverage, split into fitting and calibration partitions (D2). Fit scaler + PCA (95 %) on fitting only; save them.
+- [ ] Decide and record the supervised train/validation boundary from attack schedule and label counts (not validation performance).
+- [ ] Show the user: plots of Monday–Friday traffic with attack intervals, and the PCA explained-variance curve.
+
+## Phase 2 — Early feasibility check (milestone M2)
+- [ ] Pick a short period containing a documented DoS episode (Wednesday).
+- [ ] Run Hankel-DMD and mrDMD on it; plot the level-wise reconstructions. Check run time per window.
+- [ ] Write a short feasibility note: do the levels behave sensibly, what is the cost per window, which parameters look workable.
+
+## Phase 3 — Hankel-DMD and mrDMD (Objective 2, milestone M3)
+- [ ] `hankel.py`: embedding within a window, delay ≈ 20 % of snapshots.
+- [ ] `dmd.py`: SVD with Gavish–Donoho truncation + rank cap, eigenvalues, modes, amplitudes, reconstruction at the current time.
+- [ ] `mrdmd.py`: recursive slow-mode removal, level count rule (> 16 snapshots in the deepest segment), contained-window rule.
+- [ ] **Tests** (`tests/`): synthetic signal = slow sinusoid + fast burst + noise; slow part must land in level 1 and the burst in deeper levels;
+      windows never cross partition boundaries; reconstruction error behaves as expected. Optional cross-check with PyDMD.
+- [ ] Show the user a plot like "window → level 1, 2, 3, remainder" for a normal and for an attack window.
+
+## Phase 4 — Detector and calibration (Objective 3, milestone M4)
+- [ ] `scoring.py`: level-wise residuals, energy, `log(1+energy)`, median/MAD normalisation from calibration windows only.
+- [ ] Primary score = max over levels 2+ and the remainder (record the source); sum aggregation as a secondary option.
+- [ ] Threshold = 95th percentile on calibration scores; threshold-stability report (early vs late half).
+- [ ] Persistence (2 bins) and merging (<= 2 bins) into alarm episodes; detection time rule.
+- [ ] Level-1 ablation switch (included vs excluded).
+- [ ] Show the user: score time series with threshold and attack intervals for one validation day.
+
+## Phase 5 — Baselines and evaluation (Objective 4, milestones M5–M6)
+- [ ] Baselines: PCA-subspace SPE, single-level DMD, RF on aggregated features, RF on PCA features (time-blocked validation).
+- [ ] Metrics: bin-level (precision, recall, F1, PR-AUC, ROC-AUC), alarm-bin FPR, false-alarm episodes per eligible benign hour,
+      episode recall + Wilson intervals, detection delay. Evaluation states: Active / Post-attack tail / Eligible benign.
+- [ ] Seen vs unseen attack families where labels permit.
+- [ ] **M5 freeze:** write `results/frozen_config.yaml` + a short record of why each setting was chosen, **before** running Thursday/Friday.
+- [ ] Run held-out Thursday–Friday once with the frozen configuration. Report everything, including failures.
+- [ ] Core ablations: single-level DMD vs mrDMD; level 1 included vs excluded.
+
+## Phase 6 — Interpretability (Objective 5, milestone M7)
+- [ ] Dominant level per eligible alarm bin; share of alarm bins dominated by the remainder.
+- [ ] Episode duration vs dominant level; false-alarm episodes compared in the same way. Descriptive only.
+
+## Phase 7 — Secondary analyses (only if time permits, in the priority order of the methodology)
+- [ ] 10 s vs 60 s · 30 vs 60 min window · PCA 90/95/99 % · 95th vs 99th percentile · persistence 1/3/6 · max vs sum ·
+      attempted-label handling · matched FPR (~5 % and ~1 %).
+
+## Phase 8 — Writing support (milestone M8)
+- [ ] Results tables/figures generated by scripts (no manual copying). Export to CSV/PNG for the report.
+- [ ] A `REPRODUCE.md` that lists the exact commands, config, data versions and commit used for each reported number.
+
+## Not now (parked, see `CLAUDE.md` §9)
+- UGR'16 secondary validation, CSE-CIC-IDS2018, any additional dataset. Only after the user says the supervisor approved.

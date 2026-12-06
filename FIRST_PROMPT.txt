@@ -1,0 +1,8 @@
+Read CLAUDE.md and TASKS.md in this project fully. They contain all the context from my earlier planning chat, so I will not re-explain the research.
+
+Then:
+1. In Sinhala (keep technical terms in English), tell me in about five lines what this project is and what you will do first.
+2. List anything that is missing or unclear (for example the raw data path or Python packages).
+3. Start Phase 0 of TASKS.md. Give me commands one step at a time (I use Windows PowerShell and I am a beginner), and tell me what output to expect.
+
+Do not change anything inside docs/. Do not invent results.

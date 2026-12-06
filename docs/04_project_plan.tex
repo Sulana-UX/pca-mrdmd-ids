@@ -1,0 +1,106 @@
+% ============================================================
+% Section 4: Project Plan
+% ============================================================
+
+\clearpage
+\section{Project Plan}
+\label{sec:plan}
+
+\subsection{Schedule and Milestones}
+
+This section presents a ten-month plan, from September 2026 (Month 1) to June 2027 (Month 10), aligned with the approved research period of the project module and with the objective-wise methodology in Chapter 3. Core components are scheduled first; secondary analyses are carried out within the evaluation period only if time permits. The ethics determination and the check of the dataset terms are completed in the first two months, before the experiments begin. Activities overlap where their dependencies allow: dataset preparation (Objective 01) is completed before the decomposition is finalised (Objective 02), the baselines for Objective 04 are prepared while the detection pipeline (Objective 03) is being calibrated, and report drafting continues in parallel from the third month and is finalised and revised in Months 9 and 10. Figure~\ref{fig:gantt} shows the project schedule, and Table~\ref{tab:milestones} lists the milestones and the deliverable expected at each. Required resources and the proposed responsibilities of the group members follow in Sections~\ref{sec:resources} and~\ref{sec:members}.
+
+% ---- Gantt chart ------------------------------------------------
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/gantt_chart.pdf}
+\caption{Gantt chart of the proposed timeline (numbers in brackets are the project month numbers; Month 1 is September 2026)}
+\label{fig:gantt}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small\setstretch{1.1}
+\caption{Project milestones and deliverables (ten-month plan)}
+\label{tab:milestones}
+\begin{tabularx}{\textwidth}{|c|p{2.3cm}|X|X|}
+\hline
+\textbf{Ref.} & \textbf{End of month} & \textbf{Milestone} & \textbf{Deliverable} \\
+\hline
+M1 & November 2026 (Month 3) & Dataset audited (timestamps, labels and attack schedule); chronological split boundaries fixed from label counts; PCA fitted on the Monday fitting partition. & Cleaning log; prepared time-binned data. \\
+\hline
+M2 & December 2026 (Month 4) & Early mrDMD feasibility check completed on a limited period containing a documented denial-of-service episode. & Short feasibility note and parameter choices. \\
+\hline
+M3 & January 2027 (Month 5) & Hankel-DMD and mrDMD implemented; window, level and rank settings checked for feasibility. & Decomposition code and level-wise components. \\
+\hline
+M4 & February 2027 (Month 6) & Anomaly detection pipeline implemented and calibrated on Monday benign data. & Calibrated detection pipeline. \\
+\hline
+M5 & March 2027 (Month 7) & All model and threshold settings frozen using development data, before Thursday--Friday held-out testing. & Frozen configuration record. \\
+\hline
+M6 & April 2027 (Month 8) & Held-out evaluation, baseline comparisons and core ablations completed. & Evaluation results. \\
+\hline
+M7 & May 2027 (Month 9) & Temporal interpretability analysis completed; secondary analyses completed as time permits. & Interpretability findings. \\
+\hline
+M8 & June 2027 (Month 10) & Final report and presentation submitted. & Final report and presentation. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Required Resources and Availability}
+\label{sec:resources}
+
+The study needs only standard computing equipment, open-source software and a publicly released dataset. The main dependency is computation time for the repeated mrDMD decompositions, which will be managed by the restricted parameter searches described in Chapter 3. Table~\ref{tab:resources} lists the resources and their availability.
+
+\begin{table}[H]
+\centering
+\small\setstretch{1.1}
+\caption{Required resources and availability}
+\label{tab:resources}
+\begin{tabularx}{\textwidth}{|p{3.3cm}|X|X|}
+\hline
+\textbf{Resource} & \textbf{Purpose} & \textbf{Availability and dependency} \\
+\hline
+Laptop computers (sufficient RAM and storage) & Data preparation, repeated DMD and mrDMD computations, experiments & Available (group members' own computers). Use of an additional laboratory workstation will be requested from the supervisor if computation proves too slow. \\
+\hline
+Python, VS Code or Jupyter Notebook & Implementation and experiment scripts & Free and open source; available. \\
+\hline
+pandas, NumPy, SciPy, scikit-learn, Matplotlib or Seaborn & Preprocessing, PCA, Random Forest baselines, statistics and plots & Free and open source; available. \\
+\hline
+PyDMD & Dynamic mode decomposition routines used to implement and check the DMD and mrDMD components & Free and open source; available. \\
+\hline
+Git and GitHub & Version control and sharing of code between members & Free accounts; available. \\
+\hline
+Regenerated CIC-IDS2017 flow files & Network flow data for all experiments & Publicly released and already obtained; use will follow the terms of the dataset providers. \\
+\hline
+Documented CIC-IDS2017 attack schedule & Timestamp alignment and episode construction & Published with the dataset; available. \\
+\hline
+Expertise and guidance & DMD and mrDMD theory, intrusion detection evaluation & Supervisor consultations (schedule to be agreed) and study of the cited literature; DMD is new to the group, so early reading and the feasibility check in Month 4 reduce this dependency. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Group Member Responsibilities and Coordination}
+\label{sec:members}
+
+Each member is responsible for specific objectives and deliverables, and both members will review each other's work and be able to explain the whole study. Table~\ref{tab:members} summarises the proposed division of work.
+
+% EDIT: confirm or replace these responsibilities with the group's actual division of work.
+\begin{table}[H]
+\centering
+\small\setstretch{1.1}
+\caption{Proposed responsibilities and deliverables}
+\label{tab:members}
+\begin{tabularx}{\textwidth}{|p{3.3cm}|X|X|}
+\hline
+\textbf{Member} & \textbf{Proposed responsibilities} & \textbf{Deliverables} \\
+\hline
+Mr. S.V. Uduwana (UWU/IIT/22/058) & Lead for Objectives 01 and 02: data audit and cleaning, time binning, PCA, early feasibility check, Hankel-DMD and mrDMD implementation. & Cleaning log, prepared time series, decomposition code and level-wise components (Months 3 to 5). \\
+\hline
+Ms. T.M.M.G.I.U. Thennakoon (UWU/IIT/22/061) & Lead for Objectives 03 and 04: anomaly scoring and threshold calibration, baseline models, evaluation metrics and ablations. & Calibrated detection pipeline, baseline implementations and evaluation results (Months 6 to 8). \\
+\hline
+Both members & Literature review; Objective 05 (temporal interpretation); weekly code review of each other's modules; report writing, revision and presentation. & Interpretability findings (Month 9); final report and presentation (Month 10). \\
+\hline
+\end{tabularx}
+\end{table}
+
+Coordination will use a shared Git repository, a shared cleaning and experiment log, and a weekly group meeting to review progress against the milestones in Table~\ref{tab:milestones}. Meetings with the supervisor will be held at intervals agreed with the supervisor, and decisions that fix settings before held-out testing will be recorded in the frozen-configuration record.

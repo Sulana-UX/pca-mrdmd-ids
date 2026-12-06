@@ -1,0 +1,257 @@
+% ============================================================
+% Section 3: Methodology  (scope-reduced version)
+% Core components are required for the study; secondary components are
+% carried out if time permits; future-work items are not undertaken.
+% ============================================================
+
+\clearpage
+\section{Methodology}
+
+This chapter describes the experimental design, data preparation, dimensionality reduction, temporal decomposition, anomaly detection, quantitative evaluation and interpretability analysis. The research will be conducted as an offline experimental study using regenerated CIC-IDS2017 network flow data.
+
+\subsection{Overview of the Methodology}
+
+The study will use a quantitative experimental approach to investigate whether principal component analysis (PCA) combined with multi-resolution dynamic mode decomposition (mrDMD) can support flow-based intrusion detection and temporal interpretation. Network flows will be cleaned and aggregated into regularly sampled time series. PCA will reduce feature dimensionality, while Hankel-based DMD and mrDMD will be investigated for temporal decomposition. Anomaly scores will be calibrated using benign traffic, and detections will be evaluated against attack episodes and baseline models.
+
+The five research objectives cover data preparation, temporal decomposition, anomaly detection, quantitative evaluation and temporal interpretability. Figure~\ref{fig:methodology} presents a high-level overview. To keep the study feasible within the available time, the procedures below are organised in three groups. \emph{Core} procedures define the primary experiment and will be completed first. \emph{Secondary} analyses (sensitivity and additional ablation studies) will be carried out in order of priority as time permits. \emph{Future-work} items, listed at the end of this chapter, are outside the planned work.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/methodology.png}
+\caption{High-level overview of the proposed PCA--mrDMD methodology}
+\label{fig:methodology}
+\end{figure}
+
+\subsection{Methodology for Research Objective 01}
+\label{sec:obj1}
+
+\textbf{Input.} Regenerated CIC-IDS2017 flow records for Monday to Friday \citep{engelen2021}, together with the documented attack schedule \citep{sharafaldin2018}.
+
+\textbf{Activities and methods.}
+
+\begin{itemize}[leftmargin=*]
+
+\item \emph{Data auditing and cleaning (core).} Column names, timestamps, missing and infinite values, invalid durations, constant and near-constant features, duplicate numerical features and attack labels will be examined. Invalid values in individual numerical fields will be handled using documented feature-specific rules rather than automatically discarding every affected flow. Cleaning logs will record affected record counts and corrections. The tolerance for identifying near-constant features will be specified using benign fitting data before held-out evaluation.
+
+\item \emph{Timestamp alignment (core).} Flow start timestamps will be parsed and sorted, because rows in the regenerated files are not stored in time order. A pilot inspection indicated that the timestamps in the regenerated files are a constant five hours later than the documented attack schedule. This offset will be re-verified for every attack interval on every day before any correction is applied, and no correction will be assumed without this evidence.
+
+\item \emph{Attack-label policy (core).} Attempted-attack labels in the regenerated data will be treated as attacks in the primary analysis \citep{engelen2021}. Alternative handling (excluding or reclassifying these labels) will be examined as a secondary analysis. Original labels will be retained for auditing and per-family reporting.
+
+\item \emph{Temporal aggregation (core).} Flows will be assigned to fixed intervals using their start timestamps. Ten-second bins will be used in the primary analysis. Empty intervals will be zero-filled to preserve regular sampling but excluded from primary detection metrics. Sixty-second bins will be used in a secondary sensitivity analysis.
+
+\item \emph{Feature construction (core).} Candidate features will include flow counts, packet and byte totals, flow-duration summaries, TCP flag counts, distinct source and destination addresses, distinct destination ports and selected service-port counts. Heavy-tailed count and total features may be compressed with a logarithmic transformation (the natural logarithm of one plus the value) so that a few very large values do not dominate.
+
+\item \emph{Benign fitting and calibration (core).} Monday will be divided chronologically into separate benign fitting and calibration partitions, approximately four hours each subject to verified coverage. The scaler and PCA transformation will be fitted only on the initial fitting partition. The later partition will be reserved for anomaly-score normalisation and threshold calibration.
+
+\item \emph{PCA selection (core, with secondary comparison).} A retention level of 95\% explained variance will be used in the primary analysis. Retention levels of 90\% and 99\% will be compared as a secondary analysis using designated validation data. PCA settings will be frozen before held-out testing. Retaining high variance will not be assumed to preserve all attack-related information.
+
+\item \emph{Reference labels and episodes (core).} A primary positive time-bin label will indicate at least one attack-labelled flow starting in the interval. Pilot plots showed isolated positive bins outside the documented attack intervals, so reference episodes consisting of very few labelled flows (the minimum to be fixed after label auditing) will be reported separately and excluded from primary episode recall. Alternative attack-proportion rules will be examined as a secondary analysis. Reference attack episodes will be constructed using flow start timestamps before mapping episodes to evaluation bins.
+
+\end{itemize}
+
+\textbf{Output.} Audited and labelled multivariate traffic time series, a fixed PCA transformation and a reproducible preprocessing log.
+
+\subsection{Methodology for Research Objective 02}
+\label{sec:obj2}
+
+\textbf{Input.} PCA-reduced multivariate network traffic time series.
+
+\textbf{Activities and methods.}
+
+DMD looks for the single best-fitting linear rule that moves the traffic from one time step to the next. Each mode of that rule has a characteristic shape across the channels, a frequency (how fast it oscillates) and a growth or decay rate (whether it strengthens or fades). These quantities follow from the eigenvalues of the rule and the sampling interval \citep{schmid2010,tu2014}.
+
+Multi-resolution DMD (mrDMD) applies this idea recursively \citep{kutz2016mrdmd}. For one analysis window, DMD is fitted first and its slowest modes are retained and removed. The remaining signal is then split into two halves, and the same step is repeated on each half, and again on each quarter, and so on. At every level the windows are half as long as at the level above, so deeper levels describe faster changes. The reconstruction of the traffic is the sum of the retained modes over all levels and time segments, where each mode contributes only inside the time segment in which it was found.
+
+\begin{itemize}[leftmargin=*]
+
+\item \emph{Early feasibility check (core).} Before the full pipeline is built, Hankel-DMD and mrDMD will first be applied to a limited period containing a documented denial-of-service episode, to confirm that the level-wise components behave sensibly and that the computation is tractable. The result of this check will guide the remaining parameter choices.
+
+\item \emph{Hankel embedding (core).} Time-delayed observations will be stacked to represent temporal relationships \citep{filho2019}. A delay length of approximately 20\% of the available window snapshots will be used in the primary analysis, and 10\% will be examined as a secondary analysis. Embedding will remain within the corresponding analysis segment.
+
+\item \emph{Analysis windows (core).} A 60-minute window at the primary 10-second resolution will be used in the primary analysis, and a 30-minute window will be examined as a secondary analysis. A 60-minute window at 60-second resolution will be examined as a secondary sensitivity setting.
+
+\item \emph{Contained-window rule (core).} Every fitting, calibration, validation or testing analysis window must be entirely contained within its assigned chronological partition. Windows will not borrow observations from an earlier partition or another day. Incomplete day-start and partition-start windows will be excluded from primary scoring.
+
+\item \emph{Decomposition feasibility (core).} Every segment at the deepest level must still contain more than 16 snapshots, and each additional level halves the segment length. Further restrictions imposed by Hankel embedding will be checked. Levels will be selected according to feasible analysis-window configurations, not the number of snapshots in an entire day. At 10-second resolution, a 60-minute window (360 snapshots) permits at most five levels and a 30-minute window (180 snapshots) at most four levels. A 60-minute window with 60-second bins has only 60 snapshots, so it permits at most two levels; after removing level 1 as background, only level 2 and the unresolved remainder contribute to the primary score, and this sensitivity configuration therefore has limited multi-resolution content.
+
+\item \emph{Slow-mode screening (core).} Frequency separation will be investigated using the mrDMD framework and related parameter analysis \citep{kutz2016mrdmd,kong2025}. A nominal setting that treats a mode as slow when its frequency is below one quarter of the highest frequency resolvable at that level (a screening threshold of one quarter of pi radians per snapshot), with a subsampling factor of four, will be examined without assuming that it corresponds directly to an attack duration.
+
+\item \emph{Rank selection (core).} Singular-value truncation will be investigated using the Gavish--Donoho threshold \citep{gavish2014}, together with a documented computational rank cap.
+
+\item \emph{Current-time reconstruction (core).} For each eligible bin, the current observation will be taken from the last block of rows of the last Hankel column, which holds one value for each retained principal component. Reconstructed modes will be evaluated at the current time and restricted to these same rows.
+
+\end{itemize}
+
+The current observation belongs to the window used for decomposition. Therefore, this is an in-sample reconstruction approach, not a future-traffic forecasting method. Fast modes may absorb attack-related changes and reduce residual-based detection sensitivity. This limitation will be assessed experimentally.
+
+\textbf{Output.} Reproducible Hankel-DMD and mrDMD decompositions, temporal reconstructions, level-wise components and documented parameter choices.
+
+\subsection{Methodology for Research Objective 03}
+\label{sec:obj3}
+
+\textbf{Input.} Current-time PCA observations, mrDMD components and the reserved benign Monday calibration partition.
+
+\textbf{Activities and methods.}
+
+\begin{itemize}[leftmargin=*]
+
+\item \emph{Background definition (core).} The Monday fitting partition will be used to fit the scaler and PCA transformation, but not a fixed mrDMD modal basis for extrapolation to future days. Instead, mrDMD will be fitted independently to each eligible current analysis window. The level-1 slow-mode reconstruction of that window will be treated as its local background, following the slow--fast separation principle of mrDMD \citep{kutz2016mrdmd}. Thus, the background adapts to the current window and is not a Monday-fitted mode extrapolated across days. Excluding level 1 from the primary anomaly score is intentional because it represents the designated local background. However, slow or sustained attacks spanning most of an analysis window may be absorbed into level 1 and become invisible to the primary score. A core ablation will therefore compare scoring with level 1 included against scoring with level 1 excluded, corresponding to background removal being disabled or enabled.
+
+\item \emph{Level-wise residuals (core).} For each eligible bin, the current observation is the vector of retained principal components at that time. The background-removed signal is this observation minus the level-1 slow reconstruction at the same time. For each deeper level (level 2 up to the deepest level), the level's contribution is its reconstruction at the current time, restricted to the same components. The unresolved remainder is what is left of the observation after the reconstructions of all levels, including level 1, have been subtracted; equivalently, it is the background-removed signal minus the contributions of levels 2 and deeper. The remainder is therefore the full mrDMD reconstruction error at the current observation, including noise and unmodelled variation. Level 1 is excluded from primary anomaly scoring because it has been designated as background. For the level-1 ablation, the level-1 contribution is also scored.
+
+\item \emph{Residual energy (core).} For each scored component (levels 2 and deeper, plus the unresolved remainder), the energy is the sum of the squared values of its vector divided by the number of retained components. The natural logarithm of one plus this energy is then used, which keeps very large values from dominating. The unresolved remainder is a separate category and not an additional mrDMD level. The scores measure departures in the background-removed temporal components, not independent evidence that an attack occurred. In the level-1 ablation, the same energy transformation and benign calibration procedure is also applied to the level-1 contribution.
+
+\item \emph{Robust normalisation (core).} For each scored component separately, the median and the median absolute deviation (MAD) of the transformed energies are estimated from eligible Monday calibration windows, not Monday fitting windows. The normalised score of a component is its transformed energy minus that median, divided by 1.4826 times the MAD plus a very small positive constant that prevents division by zero. The factor 1.4826 makes the MAD comparable to a standard deviation when values are approximately normally distributed, while the median and MAD remain little affected by occasional extreme values.
+
+\item \emph{Primary anomaly score (core).} The primary score of a bin is the largest normalised score among the scored components, so the level that produced it can be recorded. The threshold will be applied to raw bin-level scores before persistence. Sum aggregation over the same scored components will be examined as a secondary analysis.
+
+\item \emph{Threshold calibration (core).} The primary threshold will be the 95th percentile of eligible Monday calibration scores. A 99th-percentile threshold will be examined as a secondary analysis. All calibration windows must be fully contained within the calibration partition. For a 60-minute analysis window and an approximately four-hour calibration partition, the usable scoring period will be approximately three hours. Because overlapping windows produce strongly dependent scores, the effective sample size may be much smaller than the number of bins. Threshold stability will be assessed by comparing estimates from the earlier and later halves of the eligible calibration scores. Instability will be reported rather than concealed.
+
+\item \emph{Alarm persistence and merging (core).} Two consecutive above-threshold eligible bins will be required for a primary confirmed alarm, and confirmed alarm runs separated by no more than two time bins will be merged into an alarm episode. Detection time will be recorded at the end of the bin completing the persistence requirement. Overlapping windows mean that consecutive exceedances are not statistically independent observations. Persistence settings of one, three and six bins will be compared as a secondary analysis. The two-bin merging parameter is distinct from the 20-second tolerance used to construct reference attack episodes.
+
+\end{itemize}
+
+The raw threshold-exceedance rate, effective alarm-bin false positive rate after persistence and false-alarm episodes per eligible benign hour will be reported separately.
+
+\textbf{Output.} A calibrated detection pipeline producing bin-level anomaly scores, confirmed alarms, merged alarm episodes and scored temporal components.
+
+\subsection{Methodology for Research Objective 04}
+\label{sec:obj4}
+
+\textbf{Input.} The proposed detector, labelled attack episodes and baseline methods.
+
+\textbf{Activities and methods.}
+
+\begin{itemize}[leftmargin=*]
+
+\item \emph{Chronological evaluation design (core).} Monday will provide separate benign fitting and calibration partitions. Supervised training and validation will use designated chronological pre-test data, while Thursday and Friday will be reserved for held-out testing. The boundary between supervised training and validation data will be fixed before model evaluation using the attack schedule and label availability, not validation performance. Candidate split options will be documented after auditing label counts and attack schedules. Random splitting of individual time bins will not be used.
+
+\item \emph{Previously unseen attack families (core).} Some attack families in the held-out days may be absent from supervised training. Where labels permit, seen-family and unseen-family performance will be reported separately. This does not establish generalisation to arbitrary unknown attacks or different network datasets.
+
+\item \emph{Baseline methods (core).} Comparisons will include a PCA-subspace squared prediction error (SPE) detector, Random Forest on aggregated traffic features and Random Forest on PCA features. A single-level DMD detector will be compared with mrDMD to investigate the contribution of multi-resolution decomposition.
+
+\item \emph{Random Forest training (core).} Supervised Random Forest models will use time-blocked validation. The primary setting will use \texttt{class\_weight="balanced"}, with an unweighted setting examined as a secondary analysis. Class weights will be computed from training data only. Model parameters and decision thresholds will be selected using validation data and fixed before held-out testing \citep{pedregosa2011}.
+
+\item \emph{Bin-level metrics (core).} Precision, recall, F1-score, PR-AUC and ROC-AUC will be reported where defined. Raw score exceedances, confirmed alarm-bin false positive rate and false-alarm episodes per eligible benign hour will be distinguished.
+
+\item \emph{Reference episode construction (core).} Attack-labelled flows will first be grouped using their start timestamps and gaps measured in seconds, with a primary tolerance of 20 seconds. Constructed episodes will then be mapped to evaluation bins, preventing coarse bins from defining episode boundaries. Temporally overlapping attack episodes will be combined for the primary episode-level evaluation, and coverage of individual attack families within combined episodes will be reported descriptively.
+
+\item \emph{Episode recall and eligibility (core).} Recall will be the proportion of eligible reference attack episodes receiving at least one confirmed alarm during the episode. Primary episode recall will include episodes evaluable from their onset using a complete analysis window; episodes that become evaluable later will be analysed separately. Wilson confidence intervals will be reported for the observed episode recall proportions, but because attack episodes may be temporally dependent, these intervals will be treated as descriptive uncertainty summaries rather than fully independent statistical evidence. Undetected episodes will be counted explicitly.
+
+\item \emph{Detection delay (core).} Primary delay will be measured from episode onset to the end of the first confirmed alarm bin within the episode. Median delay will be calculated only for detected eligible episodes.
+
+\item \emph{Evaluation states and exclusions (core).} Evaluation states will follow the priority Active attack, then Post-attack tail, then Eligible benign. The post-attack tail duration will equal the length of the selected analysis window. Tails will be excluded from the primary benign false-alarm denominator, and their alarms will be reported separately. Day-start and partition-start intervals without a complete contained analysis window will be excluded from primary metrics.
+
+\item \emph{Core ablations.} Two ablations are part of the core experiment: single-level DMD against mrDMD, and scoring with level 1 included against excluded.
+
+\item \emph{Secondary analyses.} If time permits, the following will be examined in order of priority: aggregation interval (10 versus 60 seconds), analysis-window length (30 versus 60 minutes), PCA retention (90\%, 95\%, 99\%), anomaly threshold (95th versus 99th percentile), alarm persistence, maximum versus sum score aggregation, attempted-attack label handling, and matched false positive rates (approximately 5\% and 1\% on eligible benign validation bins), which will be distinguished from the primary Monday-only calibration protocol.
+
+\end{itemize}
+
+\textbf{Output.} A held-out evaluation report covering bin-level and episode-level detection, delay, false alarms, baseline comparisons, the core ablations and the secondary analyses completed.
+
+\subsection{Methodology for Research Objective 05}
+\label{sec:obj5}
+
+\textbf{Input.} Scored temporal components, attack episodes, confirmed alarm episodes and false-alarm intervals.
+
+\textbf{Activities and methods.}
+
+\begin{itemize}[leftmargin=*]
+
+\item \emph{Descriptive level attribution (core).} For each eligible alarm bin, the analysis will identify the scored mrDMD level with the largest normalised component score. The unresolved remainder will be reported as a separate category rather than mislabelled as an mrDMD level. Because the remainder may dominate the maximum anomaly score, the proportion and count of eligible alarm bins for which the unresolved remainder is the dominant category will be reported. This attribution will not be treated as causal evidence of an attack mechanism.
+
+\item \emph{Attack-duration comparison (core).} Episode durations and the dominant levels or component-score patterns will be compared descriptively, to investigate whether short and sustained attacks appear at different levels. False-alarm episodes will be examined in the same way to check whether similar patterns occur during benign traffic changes. Associations will not be interpreted as proof that a particular level uniquely identifies an attack family.
+
+\item \emph{Interpretation limits (core).} Overlapping attacks, small episode counts, false alarms and unsuccessful or inconclusive findings will be documented. Temporal associations will not be presented as causal explanations.
+
+\end{itemize}
+
+\textbf{Output.} A descriptive temporal interpretability report.
+
+\subsection{Items Left for Future Work}
+
+The following extensions are not part of the planned work and are noted for completeness: an auxiliary rule-based monitor for constant or near-constant features; exploratory mode-signature similarity, label-permutation and benign negative-control analyses; a Random Forest baseline using trailing-window temporal summary features; a 120-minute analysis window; an expanding causal-window (cold-start) analysis; and evaluation on additional datasets.
+
+\subsection{Validation and Evaluation Strategy}
+\label{sec:validation}
+
+Validation will check implementation correctness and consistency with the experimental design. Evaluation will measure detection performance and temporal interpretability. Table~\ref{tab:validation} summarises the planned checks.
+
+\begin{table}[H]
+\centering
+\small\setstretch{1.1}
+\caption{Validation and evaluation approaches}
+\label{tab:validation}
+\begin{tabularx}{\textwidth}{|p{4cm}|X|}
+\hline
+\textbf{Research Output} & \textbf{Validation or Evaluation Approach} \\
+\hline
+Prepared traffic data & Cleaning logs, timestamp alignment, label auditing, near-constant feature checks and temporal aggregation verification. \\
+\hline
+PCA transformation & Monday-only fitting, explained-variance retention and leakage checks. \\
+\hline
+Hankel-DMD and mrDMD & Early feasibility check, segment-local embedding, contained-window checks, current-time reconstruction, rank and level feasibility. \\
+\hline
+Anomaly detector & Local slow-background definition, Monday calibration, residual scoring, threshold stability, persistence and alarm merging. \\
+\hline
+Detection performance & Bin-level metrics, full-coverage episode recall, Wilson intervals, delay and false-alarm episodes per hour. \\
+\hline
+Baseline comparison & Time-blocked validation, Random Forest and PCA-subspace baselines, single-level DMD and the level-1 ablation, plus secondary analyses completed. \\
+\hline
+Temporal interpretation & Descriptive level attribution, attack-duration comparison, false-alarm comparison and documented limitations. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Ethical, Security, and Risk Considerations}
+
+\textbf{Ethical clearance.} The study analyses a publicly released network traffic dataset recorded in a controlled testbed \citep{sharafaldin2018} and its regenerated version \citep{engelen2021}. It involves no human participants, interventions, observation, surveys, interviews or user studies. The flow records contain the addresses of testbed machines and attack tools, and no personal data about real users are expected. The group will nevertheless consult the supervisor and the applicable university ethics procedures to determine whether approval, exemption or another institutional determination is required. No determination has been made at the time of writing and no ethical approval is claimed; the outcome will be recorded, and any required approval will be obtained before the experiments begin.
+
+\textbf{Participants and consent.} Not applicable, because no participants will be recruited. Informed consent, voluntary participation, the right to withdraw and safeguards for vulnerable participants therefore do not apply.
+
+\textbf{Data governance and permissions.} The original dataset was released by its authors and the regenerated flow files by \citet{engelen2021}. Public availability does not remove licensing or privacy obligations, so the terms stated by the dataset providers will be checked and recorded before analysis, and the original and regenerated datasets will be cited. Raw data will be stored on the group members' computers and will not be redistributed or placed in the public code repository. Access will be limited to the group members and the supervisor. Derived time series and results will be kept for the duration of the project and retained or securely deleted afterwards in line with university requirements. Network addresses will be treated as research data and will not be published.
+
+\textbf{Cybersecurity and responsible use.} All work is an offline analysis of recorded data. No traffic will be generated, no attack will be launched, no vulnerability will be tested and no operational or third-party system will be accessed. The study does not develop attack tools. The detection scores are decision support for a human analyst and are not an automatic verdict; the report will state which attacks are not detected and where false alarms occur, so that results are not over-trusted. The temporal interpretation is descriptive and will not be presented as a causal explanation. The benchmark covers a limited set of attack families in a synthetic testbed, so the findings will not be generalised to operational networks.
+
+\textbf{Risks and feasibility.} Foreseeable ethical, data-access, technical, operational and schedule risks, with mitigation and contingency measures, are presented in Table~\ref{tab:risks}. Participant recruitment risks do not arise because no participants are involved.
+
+\begin{table}[H]
+\centering
+\small\setstretch{1.1}
+\caption{Project risks and mitigation strategies}
+\label{tab:risks}
+\begin{tabularx}{\textwidth}{|p{4.2cm}|X|}
+\hline
+\textbf{Risk} & \textbf{Mitigation} \\
+\hline
+mrDMD fails to distinguish attacks from benign traffic & Run an early feasibility check; report negative findings and compare with baselines without tuning on held-out test data. \\
+\hline
+Study scope too large for the available time & Complete core components first; carry out secondary analyses only as time permits; keep future-work items out of the plan. \\
+\hline
+Few attack episodes in validation data & Audit label and episode counts before fixing the split; limit tuning complexity and document uncertainty. \\
+\hline
+Few episodes for particular attack families & Report counts and descriptive results; avoid unsupported statistical claims. \\
+\hline
+Residual timestamp or label errors & Verify alignment, audit regenerated labels and document unresolved issues. \\
+\hline
+Information leakage & Enforce contained windows, separate fitting and calibration, and freeze settings before held-out testing. \\
+\hline
+Calibration instability and dependent scores & Compare thresholds across calibration subperiods and report sensitivity to the selected window length. \\
+\hline
+Previously unseen attack families & Report seen-family and unseen-family performance separately where possible. \\
+\hline
+High computational cost & Use feasible windows, PCA reduction, rank caps and restricted parameter searches. \\
+\hline
+Misleading temporal interpretation & Use descriptive attribution, include false-alarm comparisons and state limitations explicitly. \\
+\hline
+Ethics determination not yet confirmed & Consult the supervisor and university procedures early; obtain any required approval before experiments begin; do not claim approval until it is granted. \\
+\hline
+Dataset terms or availability change & Check and record the dataset terms before analysis; keep a local copy of the files and a record of their source and version. \\
+\hline
+Over-trust or misuse of detection results & Present scores as decision support, report undetected attacks and false alarms, and state the limits of generalisation. \\
+\hline
+Schedule delays & Follow the phased project plan and reserve time for testing and report writing. \\
+\hline
+\end{tabularx}
+\end{table}

@@ -1,0 +1,65 @@
+% ============================================================
+% Section 5: Expected Outcomes
+% ============================================================
+
+\clearpage
+\section{Expected Outcomes}
+
+This chapter states the research outputs the study intends to produce and the evidence the evaluation is expected to provide. These are planned outputs. None of them is presented as an established result, and no improvement over existing methods is assumed.
+
+\subsection{Primary Research Contribution}
+
+The primary contribution is an evaluated method together with its findings. The study will provide evidence on whether principal component analysis combined with Hankel-based multi-resolution dynamic mode decomposition can detect attack episodes in regenerated CIC-IDS2017 flow data, and whether the time-scale levels of the decomposition give a useful interpretation of detected episodes and false alarms. The results will be compared with Random Forest, PCA-subspace and single-level DMD baselines. This responds directly to the research gap identified in Section~\ref{sec:gap}. The contribution stands whatever the outcome, because a positive, partial or negative result for this specific combination is itself a finding.
+
+\subsection{Supporting Artefacts}
+
+The following artefacts support the contribution but are not the contribution itself.
+\begin{itemize}[leftmargin=*]
+\item A reproducible processing and detection pipeline covering cleaning, time binning, dimensionality reduction, decomposition and scoring.
+\item A cleaning log and a record of preprocessing decisions, including the timestamp alignment and the handling of attack labels.
+\item An evaluation report containing the baseline comparisons, the core ablations and the secondary analyses completed within the available time.
+\end{itemize}
+
+\subsection{Evidence Expected from the Evaluation}
+
+Table~\ref{tab:outcomes} links the output of each objective to the evidence that the evaluation will provide for it.
+
+\begin{table}[H]
+\centering
+\small\setstretch{1.1}
+\caption{Expected outputs and the evidence for each objective}
+\label{tab:outcomes}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|X|X|}
+\hline
+\textbf{Objective} & \textbf{Expected output} & \textbf{Evidence} \\
+\hline
+01 Data preparation & Audited, PCA-reduced time series. & Cleaning log, timestamps checked against the documented attack schedule, explained-variance retention. \\
+\hline
+02 Decomposition & Level-wise temporal components and reconstructions. & Early feasibility check, reconstruction behaviour and documented parameter choices. \\
+\hline
+03 Detection & Anomaly scores and alarm episodes. & Calibration on benign Monday data, threshold stability and the comparison with and without the level-1 background. \\
+\hline
+04 Evaluation & Held-out evaluation results. & Precision, recall, F1-score, PR-AUC, ROC-AUC, attack-episode recall, detection delay and false alarms, compared with the baselines; results for seen and unseen attack families reported separately where labels permit. \\
+\hline
+05 Interpretation & Descriptive temporal findings. & The dominant level for each alarm, compared with attack duration and with false alarms. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Relevance and Likely Beneficiaries}
+
+The identified problem is that intrusion detectors report whether traffic is an attack, but rarely show when it changed or at which time scale. If the proposed approach works, security analysts and network administrators could receive alarms that also indicate how quickly the traffic changed. Researchers working on interpretable intrusion detection and on the reliability of benchmark datasets may use the findings and the documented preprocessing as a reference. These benefits are possible, not demonstrated, and depend on the results of the evaluation.
+
+\subsection{Limitations}
+
+The findings will be limited in the following ways.
+\begin{itemize}[leftmargin=*]
+\item Only one benchmark is used, recorded in a controlled testbed in 2017, so the results will not establish performance on operational networks or on other datasets.
+\item Each attack type occurs only a few times, so results will be reported per attack and described rather than treated as strong statistical evidence.
+\item Overlapping analysis windows make neighbouring scores dependent, which limits the reliability of the calibration.
+\item Slow, sustained attacks may be absorbed into the background level and missed, and some attacks may look like normal traffic in the chosen features.
+\item Some attack families in the held-out days are absent from supervised training, so results for them will be reported separately.
+\item The work is an offline analysis. Real-time deployment is outside its scope.
+\end{itemize}
+
+The study will report its outcomes as observed. It does not assume that PCA with mrDMD will outperform the baseline methods, or that different attack types will show clearly distinguishable temporal patterns. Negative, partial or inconclusive findings will be reported and discussed as valid research outcomes.
