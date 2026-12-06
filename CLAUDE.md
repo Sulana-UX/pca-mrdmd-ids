@@ -168,7 +168,17 @@ Never tune on the held-out test days.
 
 - **D1 — attempted labels. RESOLVED 2026-12-06:** user confirmed the proposal policy. Config `labels.attempted_as_attack: true`
   (primary); `false` only as the secondary analysis. The prototype script did the opposite; the new loader must follow the config.
-  Still to do: read the relevant part of Engelen et al. (2021) to confirm what the paper says before citing it for this choice.
+  **Checked against the paper (2026-12-06, `wtmc2021_Engelen_Troubleshooting.pdf`):** Engelen et al. introduce `X - Attempted`
+  "to decouple intent from effect", argue that labelling them as attacks is inappropriate for a flow-based NIDS that judges
+  each flow in isolation, and in their own RF benchmark **assign all Attempted flows to BENIGN**; their conclusion leaves the
+  right practice to future research. So the paper is the source of the label, **not** support for treating it as attack.
+  The proposal's wording cites them next to the attack policy: raise this with the supervisor; the report must justify the
+  primary choice on its own grounds (bin-level detector sees aggregated campaign traffic, not isolated flows) and keep the
+  `false` secondary analysis. Paper's Table I: 447,362 Attempted flows vs ~434k final attack flows (to be checked on our files).
+- **Attack time frames.** Engelen et al. state that the time frames on the CIC dataset page are not precise and that they tuned
+  them; their tuned frames are in the extended documentation (their ref. [10], `downloads.distrinet-research.be/WTMC2021`).
+  Use that as a second reference in the Phase 1 offset check. They also report that the **DoS Hulk** tool was misimplemented
+  (connections closed instead of kept alive) — keep this in mind when choosing the M2 DoS episode.
 - **D2 — Monday coverage.** The ~4 h + ~4 h Monday split must be checked against the real coverage of the Monday file.
 - **D3 — thresholds for tiny episodes.** The minimum flows per reference episode is "fixed after label auditing": do the audit first.
 - **D4 — ethics.** The proposal states that no ethics determination has been made and no approval is claimed. The group
