@@ -153,6 +153,18 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 - **Single-flow families:** Heartbleed = 11 episodes of 1 flow each; Infiltration = 30 episodes, 27 of them single flows.
 - Size distribution of the 186 combined episodes: 68 with 1 flow, 11 with 2–4, 9 with 5–9, 1 with 10–19, 97 with ≥ 20.
 
+### E0.3 Minimum 10 flows for a primary episode (D3)
+- **What:** A combined episode with fewer than 10 attack flows is a *small episode*: it is reported in a separate table
+  and excluded from primary episode recall (not deleted).
+- **Result:** 98 primary episodes (Tue 3, Wed 10, Thu 3, Fri 82 — of which Bot 74), 88 small. No primary episode remains
+  for Heartbleed (11 single-flow episodes) or Web Attack - Sql Injection (3 episodes, max 6 flows).
+- **Why:** (1) episode sizes form two groups with a natural gap: 88 episodes have 1–9 flows, 97 have ≥ 20, only 1 has
+  10–19, so any threshold from 10 to 20 gives the same split except one episode; (2) on Monday fitting bins the median
+  bin has 81 flows and the normal change from one 10 s bin to the next is a median of 53 flows, so an episode of fewer
+  than 10 flows is lost in normal variation for a traffic-volume detector.
+- **Fixed:** 2026-12-06, from labels and Monday benign statistics only, before any detector was built.
+- **Source:** Proposal (rule exists, value fixed after label audit); value 10 is our choice. **Decided:** group.
+
 ## D. Other fixed values that are our choice (not in the proposal)
 - Random seed 42.
 - `mad_eps = 1e-9` in robust normalisation (avoids division by zero).
@@ -161,7 +173,6 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 ---
 
 ## E. Open decisions (to be added here when decided)
-- D3: minimum flows per reference episode (after the episode audit).
 - Supervised train/validation boundary (from schedule and label counts only).
 - Thursday scan evaluation treatment (A8, with supervisor).
 - D4: ethics determination (supervisor). D5: mrDMD nominal parameters (M2 feasibility check).

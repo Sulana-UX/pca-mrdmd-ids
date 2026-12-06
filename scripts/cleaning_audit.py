@@ -229,8 +229,8 @@ def main():
     w("## 8. Open items (decided later, not here)\n")
     w("- D2 (resolved 2026-12-06, see `configs/default.yaml` monday_split and `results/pca_run.txt`): Monday boundary "
       "13:00:00, fitting before, calibration from.")
-    w("- D3: minimum flows per reference episode, after the episode audit (isolated early flows seen for "
-      "DoS slowloris and PortScan in section 7).")
+    w("- D3 (resolved 2026-12-06, see `results/episodes_audit.md`): combined reference episodes with fewer than "
+      "10 attack flows are reported separately and excluded from primary episode recall.")
     w("- Near-constant tolerance (resolved 2026-12-06): std after log1p < 0.01 on Monday fitting bins; "
       "no per-bin feature is dropped.")
     w("- Supervised train/validation boundary, from schedule and label counts only.")

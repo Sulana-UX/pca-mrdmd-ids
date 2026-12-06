@@ -31,7 +31,8 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       from Monday fitting data after D2.)
 - [x] Reference labels per bin (>= 1 attack flow starting in the bin) and **reference episodes** (gap <= 20 s). Print episode counts per day/attack.
       (2026-12-06: `src/episodes.py`, `scripts/make_episodes.py`, `results/episodes_audit.md`; 186 combined episodes.)
-- [ ] Audit isolated positive bins outside documented attack intervals; fix the minimum-flow rule for tiny episodes (D3).
+- [x] Audit isolated positive bins outside documented attack intervals; fix the minimum-flow rule for tiny episodes (D3).
+      (2026-12-06: minimum 10 flows per combined episode; `results/episodes_audit.md`, `DECISIONS.md` E0.3.)
 - [x] Monday: verify coverage, split into fitting and calibration partitions (D2). Fit scaler + PCA (95 %) on fitting only; save them.
       (2026-12-06: boundary 13:00:00 → fitting 1,465 / calibration 1,450 bins at 10 s. Service ports 53, 443, 80, 123
       (>= 1 % of fitting flows). No near-constant feature. 15 features → **k = 8 PCs** at 10 s (95.7 %), k = 7 at 60 s.

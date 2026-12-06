@@ -152,7 +152,11 @@ evaluation:
   # BEFORE any validation performance is looked at (Phase 1).
   train_validation_boundary: null
   episode_gap_seconds: 20        # reference episodes: attack flows grouped by start time
-  min_flows_per_episode: null    # D3: fixed after the label audit (Phase 1)
+  # D3 resolved 2026-12-06 from the label audit only (results/episodes_audit.md), before any detector exists.
+  # Combined episodes with fewer attack flows are reported separately, not in primary episode recall.
+  # Reason: natural gap in episode sizes (only 1 of 186 episodes has 10-19 flows), and < 10 flows is far below
+  # the normal bin-to-bin change on Monday fitting bins (median 53 flows; median bin 81 flows).
+  min_flows_per_episode: 10
   combine_overlapping_episodes: true
   post_attack_tail_minutes: 60   # = analysis window length
   wilson_confidence: 0.95        # level not stated in the proposal; 95 % is the convention (confirm with supervisor)
