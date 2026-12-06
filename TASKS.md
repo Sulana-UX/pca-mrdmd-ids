@@ -62,14 +62,17 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 - [ ] Show the user a plot like "window → level 1, 2, 3, remainder" for a normal and for an attack window.
 
 ## Phase 4 — Detector and calibration (Objective 3, milestone M4)
-- [ ] `scoring.py`: level-wise residuals, energy, `log(1+energy)`, median/MAD normalisation from calibration windows only.
-- [ ] Primary score = max over levels 2+ and the remainder (record the source); sum aggregation as a secondary option.
-- [ ] Threshold = 95th percentile on calibration scores; threshold-stability report (early vs late half).
+- [x] `scoring.py`: level-wise residuals, energy, `log(1+energy)`, median/MAD normalisation from calibration windows only.
+- [x] Primary score = max over levels 2+ and the remainder (record the source); sum aggregation as a secondary option.
+- [x] Threshold = 95th percentile on calibration scores; threshold-stability report (early vs late half).
+      (2026-12-06: `scripts/compute_components.py`, `scripts/calibrate.py`, `results/m4_calibration.md`; DECISIONS H.)
+- [ ] **Supervisor: MAD normalisation degenerate for level components (L5 decides 98 % of exceedances) — keep or
+      documented deviation? (DECISIONS H2). Decide from Monday data only.**
       Note (2026-12-06): Monday morning (fitting) is busier than the afternoon (calibration): median flows per 10 s bin
       50–115 per half hour before 13:00 vs 24–72 after. Check and report whether this shifts calibration scores; do not tune it away.
-- [ ] Persistence (2 bins) and merging (<= 2 bins) into alarm episodes; detection time rule.
-- [ ] Level-1 ablation switch (included vs excluded).
-- [ ] Show the user: score time series with threshold and attack intervals for one validation day.
+- [x] Persistence (2 bins) and merging (<= 2 bins) into alarm episodes; detection time rule. (`src/alarms.py`)
+- [x] Level-1 ablation switch (included vs excluded). (variant `level1_included` in `calibration_10s.json`)
+- [x] Show the user: score time series with threshold and attack intervals for one validation day. (`results/figures/m4_scores.png`)
 
 ## Phase 5 — Baselines and evaluation (Objective 4, milestones M5–M6)
 - [ ] Baselines: PCA-subspace SPE, single-level DMD, RF on aggregated features, RF on PCA features (time-blocked validation).

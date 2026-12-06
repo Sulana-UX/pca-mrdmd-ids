@@ -237,6 +237,39 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 
 ---
 
+## H. M4 scoring, calibration and alarms
+
+### H1. Implemented as in the proposal
+- Scored components L2–L5 + remainder (L1 added only in the ablation); energy = sum of squares / 8 PCs, log(1 + ·);
+  median/MAD from eligible Monday calibration bins (1,086 bins, 13:59:50–17:01:30); score = max (sum secondary);
+  threshold p95 (p99 secondary) of calibration scores; persistence 2, merge gap 2.
+- **Eligible bin (our definition):** complete contained 60-min window and the bin itself not empty.
+- **Alarm bins are causal (our choice):** a bin is an alarm bin only when it completes the persistence run; the first
+  bin of a run is not counted as alarmed. Detection time = end of that bin.
+- Code: `src/scoring.py`, `src/alarms.py`, `scripts/compute_components.py` (Mon–Wed only; Thu/Fri not touched),
+  `scripts/calibrate.py`; tests `tests/test_scoring_alarms.py`. Numbers: `results/m4_calibration.md`.
+
+### H2. Finding: MAD normalisation is degenerate for the level components (OPEN, supervisor)
+- On calibration bins the level energies are mostly near zero: median = MAD ≈ 1e-6 (L5) to 3e-4 (L3); remainder
+  median 0.93, MAD 0.37. After normalisation the level scores reach 10^4–10^6, the remainder at most ~6.
+- Consequence: the max score is decided by L5 in **98.2 %** of calibration bins above the threshold (L2 1.8 %,
+  remainder 0 %). The primary detector is in practice an "L5 energy" detector, and level attribution (Objective 5)
+  would be dominated by the smallest-MAD component. The level-1 ablation gives the same p95 threshold.
+- **Found from Monday calibration statistics only**, before the Wednesday score plot was made.
+- Likely reason (to check): slow modes are mostly decaying (G2), so their reconstruction is close to zero at the end
+  of the segment, i.e. at the current bin; non-zero level energy then comes mainly from rare non-decaying modes.
+- Options for the supervisor: (a) keep the proposal's normalisation as primary and report this; (b) a documented
+  deviation, e.g. normalise each component by its calibration quantile (empirical CDF) or a MAD floor, as primary
+  or secondary. Must be decided from Monday data and reasoning only, not from Wednesday results.
+
+### H3. Other M4 results (benign Monday, primary detector)
+- Threshold p95 = 4.885e4; earlier vs later half of calibration: 4.35e4 vs 5.44e4 (ratio 1.25); p99 ratio 0.85.
+- Calibration: raw exceedance 5.1 %, alarm bins after persistence 0.9 %, 7 alarm episodes (2.32 per hour).
+- Fitting partition (not used for calibration): 4.0 %, 1.3 %, 7 episodes (2.28 per hour) — the busier morning (C6)
+  does not visibly shift the false-alarm rate.
+
+---
+
 ## D. Other fixed values that are our choice (not in the proposal)
 - Random seed 42.
 - `mad_eps = 1e-9` in robust normalisation (avoids division by zero).
