@@ -181,7 +181,8 @@ Never tune on the held-out test days.
   them; their tuned frames are in the extended documentation (their ref. [10], `downloads.distrinet-research.be/WTMC2021`).
   Use that as a second reference in the Phase 1 offset check. They also report that the **DoS Hulk** tool was misimplemented
   (connections closed instead of kept alive) — keep this in mind when choosing the M2 DoS episode.
-- **D2 — Monday coverage.** The ~4 h + ~4 h Monday split must be checked against the real coverage of the Monday file.
+- **D2 — Monday coverage. RESOLVED 2026-12-06:** Monday 10 s bins cover 08:55:50–17:01:30 (8.10 h). Boundary 13:00:00
+  (nearest full hour to the midpoint, chosen from coverage only): fitting 1,465 bins, calibration 1,450 bins. Config `monday_split.boundary`.
 - **D3 — thresholds for tiny episodes.** The minimum flows per reference episode is "fixed after label auditing": do the audit first.
 - **D4 — ethics.** The proposal states that no ethics determination has been made and no approval is claimed. The group
   still needs the supervisor's answer. Do not claim approval anywhere.

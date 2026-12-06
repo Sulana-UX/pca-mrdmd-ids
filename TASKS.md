@@ -31,7 +31,10 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       from Monday fitting data after D2.)
 - [ ] Reference labels per bin (>= 1 attack flow starting in the bin) and **reference episodes** (gap <= 20 s). Print episode counts per day/attack.
 - [ ] Audit isolated positive bins outside documented attack intervals; fix the minimum-flow rule for tiny episodes (D3).
-- [ ] Monday: verify coverage, split into fitting and calibration partitions (D2). Fit scaler + PCA (95 %) on fitting only; save them.
+- [x] Monday: verify coverage, split into fitting and calibration partitions (D2). Fit scaler + PCA (95 %) on fitting only; save them.
+      (2026-12-06: boundary 13:00:00 → fitting 1,465 / calibration 1,450 bins at 10 s. Service ports 53, 443, 80, 123
+      (>= 1 % of fitting flows). No near-constant feature. 15 features → **k = 8 PCs** at 10 s (95.7 %), k = 7 at 60 s.
+      `src/features.py`, `src/pca.py`, `scripts/fit_pca.py`, `tests/test_pca.py`.)
 - [ ] Decide and record the supervised train/validation boundary from attack schedule and label counts (not validation performance).
 - [ ] Show the user: plots of Monday–Friday traffic with attack intervals, and the PCA explained-variance curve.
 

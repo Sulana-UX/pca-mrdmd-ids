@@ -70,10 +70,16 @@ features:
     - uniq_src_ip
     - uniq_dst_ip
     - uniq_dst_port
-  service_ports: []              # "selected service-port counts": to be chosen in Phase 1 from Monday fitting data only
+  # "Selected service-port counts" (proposal). Rule, fixed 2026-12-06 on Monday FITTING flows only:
+  # every destination port that carries >= service_port_min_share of the fitting flows.
+  # Result: 53 (53.2 %), 443 (33.1 %), 80 (9.2 %), 123 (2.1 %); the next port, 137, has 0.46 %.
+  # scripts/fit_pca.py recomputes the rule and stops if this list no longer matches.
+  service_port_min_share: 0.01
+  service_ports: [53, 443, 80, 123]
   log1p_transform: true          # log(1 + x) for heavy-tailed counts and totals
-  # Near-constant feature tolerance: fixed on Monday fitting data before held-out evaluation (Phase 1)
-  near_constant_tolerance: null
+  # Near-constant tolerance (fixed 2026-12-06 on Monday fitting bins): a feature is dropped before PCA if its
+  # standard deviation after log1p is below this value. None is close: smallest is uniq_src_ip, 0.29.
+  near_constant_tolerance: 0.01
 
 # ---------------------------------------------------------------------
 # Monday partitions (D2: verify against real Monday coverage in Phase 1)
@@ -81,10 +87,11 @@ features:
 monday_split:
   fitting_hours_approx: 4
   calibration_hours_approx: 4
-  fitting_start: null            # fixed after Monday coverage audit (Phase 1)
-  fitting_end: null
-  calibration_start: null
-  calibration_end: null
+  # D2 resolved 2026-12-06 from coverage only (results/bins_summary.csv), no detector output involved:
+  # Monday 10 s bins cover 08:55:50-17:01:30 (2,915 bins, midpoint 12:58:40). Boundary = the nearest full hour.
+  # fitting     = Monday bins starting before 13:00:00 (08:55:50-12:59:50, 1,465 bins, ~4.07 h)
+  # calibration = Monday bins starting at or after 13:00:00 (13:00:00-17:01:30, 1,450 bins, ~4.03 h)
+  boundary: "13:00:00"
 
 # ---------------------------------------------------------------------
 # PCA (fit on Monday fitting partition ONLY)
@@ -93,6 +100,9 @@ pca:
   explained_variance: 0.95       # primary
   explained_variance_secondary: [0.90, 0.99]
   standardise_before_pca: true
+  # Empty (zero-filled) bins are a gap marker for regular sampling, not observed traffic:
+  # they are left out of the scaler/PCA fit (3 of the 1,465 Monday fitting bins) but are still projected.
+  fit_exclude_empty_bins: true
 
 # ---------------------------------------------------------------------
 # Hankel-DMD and mrDMD (Objective 2). D5: nominal values, justify in M2 feasibility check

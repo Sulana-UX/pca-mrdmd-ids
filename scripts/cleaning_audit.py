@@ -227,10 +227,12 @@ def main():
         w("`results/offset_check.csv` not found: run `python scripts/offset_check.py` first.\n")
 
     w("## 8. Open items (decided later, not here)\n")
-    w("- D2: Monday fitting/calibration boundaries, after checking Monday coverage in the binned series.")
+    w("- D2 (resolved 2026-12-06, see `configs/default.yaml` monday_split and `results/pca_run.txt`): Monday boundary "
+      "13:00:00, fitting before, calibration from.")
     w("- D3: minimum flows per reference episode, after the episode audit (isolated early flows seen for "
       "DoS slowloris and PortScan in section 7).")
-    w("- Near-constant tolerance (Monday fitting data).")
+    w("- Near-constant tolerance (resolved 2026-12-06): std after log1p < 0.01 on Monday fitting bins; "
+      "no per-bin feature is dropped.")
     w("- Supervised train/validation boundary, from schedule and label counts only.")
     w("- Thursday Infiltration port scan labelled BENIGN: evaluation treatment, with the supervisor, before M5 (section 2a).")
 
