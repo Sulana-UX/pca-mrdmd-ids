@@ -45,9 +45,13 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       observations in `DECISIONS.md` F.)
 
 ## Phase 2 — Early feasibility check (milestone M2)
-- [ ] Pick a short period containing a documented DoS episode (Wednesday).
-- [ ] Run Hankel-DMD and mrDMD on it; plot the level-wise reconstructions. Check run time per window.
-- [ ] Write a short feasibility note: do the levels behave sensibly, what is the cost per window, which parameters look workable.
+- [x] Pick a short period containing a documented DoS episode (Wednesday). (08:42–11:40: slowloris … GoldenEye)
+- [x] Run Hankel-DMD and mrDMD on it; plot the level-wise reconstructions. Check run time per window.
+      (2026-12-06: `scripts/m2_feasibility.py`; core code `src/hankel.py`, `src/dmd.py`, `src/mrdmd.py`, `src/windows.py`
+      with synthetic tests — this also covers most of Phase 3.)
+- [x] Write a short feasibility note: do the levels behave sensibly, what is the cost per window, which parameters look workable.
+      (`notes/M2_feasibility_note.md`; `DECISIONS.md` G.)
+- [ ] Group/supervisor: agree D5 (nominal values kept?), our reading of "subsampling factor 4", rank cap = none.
 
 ## Phase 3 — Hankel-DMD and mrDMD (Objective 2, milestone M3)
 - [ ] `hankel.py`: embedding within a window, delay ≈ 20 % of snapshots.

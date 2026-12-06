@@ -214,6 +214,29 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 
 ---
 
+## G. mrDMD implementation and M2 feasibility check (D5)
+
+### G1. Implementation choices (our choices; the proposal does not fix these details)
+- **Subsampling:** each segment is subsampled to about 16 points (step = segment length // 16), samples aligned to
+  the newest snapshot. Our reading of the proposal's "subsampling factor of four": sampling at 4 × Nyquist =
+  8 samples per cycle at the π/4 threshold, as in Kutz et al. (2016). 16 points = the "> 16 snapshots" level rule.
+  **Confirm with supervisor.** (`configs/default.yaml` → `mrdmd.subsampled_snapshots`.)
+- **Delays:** 20 % of the points fitted in the segment, at least 2 and at most half of them.
+- **Amplitudes:** least squares over all Hankel columns (not only the first), because the score is read at the end.
+- **Current-time scoring:** only the newest segment of each level is fitted (gives exactly the same current values
+  as the full decomposition — tested).
+- **Checks:** synthetic tests and a PyDMD eigenvalue cross-check, `tests/test_mrdmd.py`.
+
+### G2. M2 feasibility result
+- **What:** Wednesday 08:42–11:40 (DoS episodes) + Monday calibration as benign reference; decomposition behaviour
+  and run time only, no thresholds or metrics.
+- **Result:** tractable (median 2.2 ms per window); all levels populated; most current-bin energy is in the remainder;
+  slow modes are mostly decaying trends (affects how level attribution is worded); L3/L4/L5 respond to some DoS
+  episodes but also rise outside episodes. Details: `notes/M2_feasibility_note.md`, `results/m2_feasibility.md`.
+- **Proposed (to agree):** keep nominal D5 values; no extra rank cap. **Source:** Proposal (check required); choices ours.
+
+---
+
 ## D. Other fixed values that are our choice (not in the proposal)
 - Random seed 42.
 - `mad_eps = 1e-9` in robust normalisation (avoids division by zero).

@@ -121,9 +121,12 @@ mrdmd:
   max_levels: 5                  # 360 snapshots -> 5; 180 -> 4; 60 -> 2 (deepest segment > 16 snapshots)
   min_segment_snapshots: 17      # "more than 16"
   slow_freq_threshold_rad: 0.7853981633974483   # pi/4 rad per snapshot (nominal)
-  subsampling_factor: 4          # nominal
+  subsampling_factor: 4          # nominal. Read as "sample at 4x Nyquist" = 8 samples per cycle at the pi/4
+                                 # threshold (Kutz et al. 2016). Our interpretation; confirm with supervisor (D5).
+  subsampled_snapshots: 16       # each segment is subsampled to about this many points (step = len // 16, >= 1),
+                                 # i.e. slow = at most ~2 cycles per segment; 16 = the "> 16 snapshots" level rule
   rank_method: gavish_donoho
-  rank_cap: null                 # computational cap: documented after the M2 feasibility check
+  rank_cap: null                 # M2 (2026-12-06): max observed rank 7, 2 ms/window -> no extra cap proposed (to agree)
 
 # ---------------------------------------------------------------------
 # Scoring and alarms (Objective 3)
