@@ -149,8 +149,11 @@ alarms:
 evaluation:
   test_days: [Thursday, Friday]  # held-out: touched ONCE, after M5 freeze
   # Supervised train/validation boundary on pre-test days: fixed from attack schedule + label counts
-  # BEFORE any validation performance is looked at (Phase 1).
-  train_validation_boundary: null
+  # BEFORE any validation performance is looked at (Phase 1). Decided 2026-12-06 (DECISIONS.md E1):
+  # whole days, Tuesday = train, Wednesday = validation. Monday is used only by the unsupervised detector.
+  # Reason: Wednesday has 10 primary episodes, all starting >= 60 min after the day's first bin (contained window).
+  supervised_train_days: [Tuesday]
+  supervised_validation_days: [Wednesday]
   episode_gap_seconds: 20        # reference episodes: attack flows grouped by start time
   # D3 resolved 2026-12-06 from the label audit only (results/episodes_audit.md), before any detector exists.
   # Combined episodes with fewer attack flows are reported separately, not in primary episode recall.

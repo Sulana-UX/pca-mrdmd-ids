@@ -233,7 +233,8 @@ def main():
       "10 attack flows are reported separately and excluded from primary episode recall.")
     w("- Near-constant tolerance (resolved 2026-12-06): std after log1p < 0.01 on Monday fitting bins; "
       "no per-bin feature is dropped.")
-    w("- Supervised train/validation boundary, from schedule and label counts only.")
+    w("- Supervised train/validation split (resolved 2026-12-06, see `DECISIONS.md` E1): train = Tuesday, "
+      "validation = Wednesday, whole days.")
     w("- Thursday Infiltration port scan labelled BENIGN: evaluation treatment, with the supervisor, before M5 (section 2a).")
 
     log_path = PROJECT_ROOT / d["results_dir"] / "cleaning_log.md"

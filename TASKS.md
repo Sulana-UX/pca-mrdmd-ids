@@ -37,7 +37,9 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       (2026-12-06: boundary 13:00:00 → fitting 1,465 / calibration 1,450 bins at 10 s. Service ports 53, 443, 80, 123
       (>= 1 % of fitting flows). No near-constant feature. 15 features → **k = 8 PCs** at 10 s (95.7 %), k = 7 at 60 s.
       `src/features.py`, `src/pca.py`, `scripts/fit_pca.py`, `tests/test_pca.py`.)
-- [ ] Decide and record the supervised train/validation boundary from attack schedule and label counts (not validation performance).
+- [x] Decide and record the supervised train/validation boundary from attack schedule and label counts (not validation performance).
+      (2026-12-06: train = Tuesday, validation = Wednesday, whole days; `DECISIONS.md` E1. Supervisor: optional
+      secondary RF refit on Tue + Wed with frozen settings.)
 - [ ] Show the user: plots of Monday–Friday traffic with attack intervals, and the PCA explained-variance curve.
 
 ## Phase 2 — Early feasibility check (milestone M2)

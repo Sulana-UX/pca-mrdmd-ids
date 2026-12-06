@@ -116,6 +116,7 @@ features, 120-minute window, expanding causal-window analysis, **any additional 
 - Chronological design only (no random bin splits). Monday = fitting + calibration; supervised training/validation
   use designated pre-test data; **Thursday and Friday are held-out test**. Fix the train/validation boundary from the
   attack schedule and label counts **before** looking at validation performance.
+  RESOLVED 2026-12-06: supervised train = **Tuesday**, validation = **Wednesday** (whole days; DECISIONS.md E1).
 - Baselines: **RF on aggregated features, RF on PCA features, PCA-subspace SPE, single-level DMD.**
   RF: `class_weight="balanced"` primary (unweighted secondary), time-blocked validation, class weights from training data only.
 - Reference attack episodes: group attack flows by start timestamp with gaps ≤ **20 s**, then map to bins.

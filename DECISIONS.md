@@ -165,6 +165,39 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 - **Fixed:** 2026-12-06, from labels and Monday benign statistics only, before any detector was built.
 - **Source:** Proposal (rule exists, value fixed after label audit); value 10 is our choice. **Decided:** group.
 
+---
+
+## E1. Supervised train / validation split (RF baselines)
+
+### E1.1 Train = Tuesday, validation = Wednesday (whole days)
+- **What:** RF baselines are trained on Tuesday and their settings (hyperparameters, alarm threshold) are chosen on
+  Wednesday. Monday is used only by the unsupervised detectors (fitting + calibration). Thursday/Friday stay held out.
+- **Candidates compared** (counts from `results/episodes_combined.csv` and `results/bins_summary.csv`, 10 s bins;
+  "evaluable" = the episode starts ≥ 60 min after the first bin of its partition, contained-window rule):
+
+  | Option | Train | Validation | Primary episodes in validation | Evaluable from onset |
+  |---|---|---|---|---|
+  | 1 (chosen) | Tuesday | Wednesday | 10 (358 positive bins) | 10 |
+  | 2 | Wednesday | Tuesday | 3 (736 positive bins) | 2 (FTP starts 09:19:20, data from 08:53:40) |
+  | 3 | Tuesday + Wednesday before 10:40 | Wednesday from 10:40 | 5 (139 positive bins) | 0 (all end by 11:19:49, before 11:40) |
+
+- **Why:** (1) most validation episodes, and all of them evaluable by the 60-min-window detector (first Wednesday primary
+  episode starts 09:48:46, Wednesday bins start 08:42:40); (2) whole days, no cut inside a day; (3) training (brute force)
+  and validation (DoS) families differ, like the held-out days, where most families are new to the RF.
+- **Fixed:** 2026-12-06, from attack schedule and label counts only; no model has been trained.
+- **Source:** Proposal (rule: schedule + label counts, no random bin split); the choice of days is ours. **Decided:** group.
+
+### E1.2 Known limitation: the RF never sees DoS in training
+- Tuesday contains only FTP-Patator and SSH-Patator (3 primary episodes, 736 positive bins). The RF therefore meets DoS,
+  web attacks, Bot, PortScan, DDoS and Infiltration for the first time at validation or test.
+- Context for the report: the unsupervised mrDMD detector sees no attack at all before testing, so the RF is not
+  disadvantaged relative to it. Thursday/Friday results are reported separately for families seen and unseen in RF
+  training (proposal: seen vs unseen analysis).
+- **Open (supervisor):** may a secondary RF be refitted on Tuesday + Wednesday with the settings frozen from validation,
+  before testing? (Proposal says class weights come from training data only.) Primary result stays Tuesday-only.
+
+---
+
 ## D. Other fixed values that are our choice (not in the proposal)
 - Random seed 42.
 - `mad_eps = 1e-9` in robust normalisation (avoids division by zero).
@@ -173,6 +206,6 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 ---
 
 ## E. Open decisions (to be added here when decided)
-- Supervised train/validation boundary (from schedule and label counts only).
+- Supervisor: secondary RF refit on Tuesday + Wednesday (E1.2).
 - Thursday scan evaluation treatment (A8, with supervisor).
 - D4: ethics determination (supervisor). D5: mrDMD nominal parameters (M2 feasibility check).
