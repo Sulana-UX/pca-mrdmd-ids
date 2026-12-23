@@ -1,8 +1,9 @@
 """
-Build the PDF of questions for the supervisor, with figures. Run after the M1-M4 scripts:
-    python scripts/make_supervisor_pdf.py
+Build the PDF of open questions (request for advice), with figures. Run after the M1-M4 scripts:
+    python scripts/make_supervisor_pdf.py --to "Dr. Sathsara Dias"
+(--to is optional; without it the PDF names no recipient.)
 
-Writes (git-ignored, regenerated): results/supervisor/Group15_supervisor_questions.pdf and three extra figures
+Writes (git-ignored, regenerated): results/supervisor/Group15_open_questions.pdf and three extra figures
 (fig_split.png, fig_mad.png, fig_episode_sizes.png) in results/supervisor/. Every number is read from the result
 files written by the other scripts, or stated in DECISIONS.md.
 """
@@ -154,7 +155,7 @@ def fig_episode_sizes(cfg, res, out):
 
 
 # ------------------------------------------------------------------ PDF
-def main():
+def main(recipient=""):
     cfg = load_config()
     res = ROOT / cfg["data"]["results_dir"]
     figs = res / "figures"
@@ -203,11 +204,12 @@ def main():
     P = lambda t: Paragraph(t, body)                     # noqa: E731
     S = []
     # ---------------- page 1: title, status, summary ----------------
-    S += [Paragraph("Questions for the supervisor", h1),
+    to_line = f"To: {recipient} · " if recipient else ""
+    S += [Paragraph("Open questions and request for advice", h1),
           Paragraph("<b>Multi-Resolution Dynamic Mode Decomposition with Principal Component Analysis for "
                     "Interpretable Network Intrusion Detection</b>", body),
           Paragraph("IIT 474-6 Research Project · Group 15 (S.V. Uduwana, T.M.M.G.I.U. Thennakoon) · "
-                    f"To: Mr. S.J.M.D.P. Samarakoon · {date.today():%d %B %Y}", small),
+                    f"{to_line}{date.today():%d %B %Y}", small),
           Spacer(1, 8),
           Paragraph("Where we are", h2),
           P("Milestones <b>M1</b> (data audit, chronological splits, PCA on Monday fitting data) and <b>M2</b> (early "
@@ -215,7 +217,7 @@ def main():
             "threshold, alarm persistence) is implemented. <b>Thursday and Friday (held-out test days) have not been "
             "processed at all.</b> Every number below is produced by scripts in our repository; each decision and its "
             "reason is recorded in our decision log (DECISIONS.md, section given in brackets)."),
-          P("We would be grateful for your answers to the eleven questions below. Questions 1-4 block our next steps; "
+          P("We would be grateful for your advice on the eleven questions below. Questions 1-4 block our next steps; "
             "5-9 must be settled before the M5 freeze (March 2027), before any test-day score is computed; 10-11 "
             "concern scope."),
           Spacer(1, 4)]
@@ -382,16 +384,19 @@ def main():
         canvas.saveState()
         canvas.setFont("Helvetica", 7.5)
         canvas.setFillColor(colors.HexColor("#777777"))
-        canvas.drawString(1.8 * cm, 1.1 * cm, "Group 15 - questions for the supervisor")
+        canvas.drawString(1.8 * cm, 1.1 * cm, "Group 15 - open questions")
         canvas.drawRightString(A4[0] - 1.8 * cm, 1.1 * cm, f"page {doc.page}")
         canvas.restoreState()
 
-    pdf = out_dir / "Group15_supervisor_questions.pdf"
+    pdf = out_dir / "Group15_open_questions.pdf"
     SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm,
-                      bottomMargin=1.6 * cm, title="Group 15 - questions for the supervisor",
+                      bottomMargin=1.6 * cm, title="Group 15 - open questions",
                       author="Group 15").build(S, onFirstPage=footer, onLaterPages=footer)
     print(f"Saved {pdf}")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser(description="Build the PDF of open questions.")
+    ap.add_argument("--to", default="", help='recipient shown on page 1, e.g. "Dr. Sathsara Dias" (optional)')
+    main(ap.parse_args().to)
