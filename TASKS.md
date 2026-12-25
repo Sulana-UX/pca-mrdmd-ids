@@ -100,7 +100,7 @@ Rule: if a week slips, cut secondary analyses, never the freeze-before-test rule
 
 ## Phase 5 — Baselines and evaluation (Objective 4, milestones M5–M6)
 - [ ] Baselines: PCA-subspace SPE, single-level DMD, RF on aggregated features, RF on PCA features (time-blocked validation).
-- [ ] Metrics: bin-level (precision, recall, F1, PR-AUC, ROC-AUC), alarm-bin FPR, false-alarm episodes per eligible benign hour,
+- [x] (2026-12-25: `src/evaluate.py`, `scripts/evaluate_pretest.py`, DECISIONS J) Metrics: bin-level (precision, recall, F1, PR-AUC, ROC-AUC), alarm-bin FPR, false-alarm episodes per eligible benign hour,
       episode recall + Wilson intervals, detection delay. Evaluation states: Active / Post-attack tail / Eligible benign.
 - [ ] Seen vs unseen attack families where labels permit.
 - [ ] **M5 freeze:** write `results/frozen_config.yaml` + a short record of why each setting was chosen, **before** running Thursday/Friday.

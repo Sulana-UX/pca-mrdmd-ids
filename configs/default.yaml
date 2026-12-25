@@ -169,7 +169,13 @@ evaluation:
   min_flows_per_episode: 10
   combine_overlapping_episodes: true
   post_attack_tail_minutes: 60   # = analysis window length
-  wilson_confidence: 0.95        # level not stated in the proposal; 95 % is the convention (confirm with supervisor)
+  wilson_confidence: 0.95        # level not stated in the proposal; 95 % is the convention (group decision I.8)
+  # DECISIONS I.5: Thursday Infiltration port scan from 192.168.10.8 is labelled BENIGN. Primary: these bins are
+  # left out of the benign false-alarm denominator and their alarms are reported separately ("excluded" state).
+  # Secondary: evaluate exactly as labelled (apply_benign_exclusions: false). Labels are never changed.
+  apply_benign_exclusions: true
+  benign_exclusions:
+    - {day: Thursday, start: "15:04:00", end: "15:46:00", reason: "Infiltration port scan labelled BENIGN (A8); end exclusive, covers the minute 15:45"}
 
 baselines:
   random_forest:

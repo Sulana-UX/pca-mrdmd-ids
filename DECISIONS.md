@@ -341,3 +341,61 @@ recorded here. After the freeze, nothing changes. Keep the sent emails and remin
 | I.9 | Friday Bot = 102 episodes (E0.2) | Report episode recall **pooled (as in the proposal) and per attack family**. The episode rule stays unchanged. | This adds information and changes no rule. |
 | I.10 | Demo / UI | No demo is planned. The final presentation uses offline figures and tables. A replay of recorded data is added only if requested. | A demo is not in the proposal. |
 | I.11 | Real-time use | Out of scope. A replay-based streaming evaluation is mentioned as future work only. | Same as the proposal. |
+
+---
+
+## J. Evaluation code and the pre-test check (2026-12-25)
+
+### J1. Implementation choices (`src/evaluate.py`, tests in `tests/test_evaluate.py`)
+These follow the methodology. Where it leaves a detail open, the choice below is ours, and it was fixed before any
+result was seen.
+- **States, by priority:**
+  - *active*: from an episode's first bin to its last bin. Small episodes (< 10 flows) count too, because an attack is
+    happening even though they are left out of episode recall.
+  - *tail*: 60 min after the last bin of an episode (= window length).
+  - *excluded*: configured benign exclusions; the Thursday scan, I.5 (`evaluation.benign_exclusions`). The interval is
+    15:04:00–15:46:00 with the end exclusive, so it covers the minute 15:45.
+  - *benign*: every other eligible bin.
+  - Ineligible and empty bins are left out of every primary metric.
+- **Bin-level metrics:**
+  - Computed on eligible active + benign bins.
+  - Label = at least 1 attack flow in the bin (proposal's primary label).
+  - Tail and excluded bins are left out and reported separately.
+  - PR-AUC = average precision. PR-AUC and ROC-AUC are computed on the continuous score.
+- **Benign metrics:**
+  - Raw exceedance and alarm-bin FPR are computed on benign bins.
+  - A false-alarm episode is a merged alarm episode whose alarm bins touch no active, tail or excluded bin.
+  - Rate = false-alarm episodes / eligible benign hours.
+- **Episode recall:**
+  - Counts primary episodes evaluable from onset, i.e. the episode's first bin is eligible (complete contained window).
+  - Detected = at least one confirmed alarm bin from first bin to last bin.
+  - Delay = end of that alarm bin minus the episode's first flow time.
+  - Episodes that become evaluable later are counted separately.
+  - The Wilson interval (95 %, I.8) is descriptive.
+  - Per family: a combined episode counts once for each family in it.
+
+### J2. Pre-test check on Tuesday and Wednesday (`scripts/evaluate_pretest.py`, `results/eval/pretest.md`)
+- **Purpose:** to see how the detector, with every setting fixed on Monday, behaves on the two pre-test attack days.
+  **No setting was changed after these results**, and no setting may be chosen from them. Thursday and Friday were
+  not read.
+- **Primary (quantile), Wednesday:**
+  - 4 of 10 primary episodes detected (recall 0.40, Wilson 95 % [0.17, 0.69]): slowloris, the first Slowhttptest,
+    the large Hulk episode and the first GoldenEye. Median delay 135 s.
+  - Bin level: precision 0.445, recall 0.148, PR-AUC 0.281, ROC-AUC 0.573.
+  - 6.66 false-alarm episodes per eligible benign hour.
+- **Primary, Tuesday:**
+  - 0 of 2 evaluable SSH-Patator episodes detected. FTP-Patator starts before the first eligible bin, so it is not
+    evaluable from onset.
+  - ROC-AUC 0.398, i.e. below 0.5: attack bins score lower than benign bins.
+  - 4.27 false-alarm episodes per hour.
+- **MAD (secondary), Wednesday:** 3/10 episodes; precision 0.373, recall 0.062, ROC-AUC 0.538; 5.21 false-alarm episodes per hour.
+- **Level-1 ablation:** including level 1 lowers Wednesday ROC-AUC (0.516 vs 0.573) and raises false alarms
+  (9.26 vs 6.66 per hour).
+- **Honest reading:**
+  - The detector reacts clearly to the large DoS Hulk episode (58 alarm bins) but misses most small or slow episodes.
+  - Brute force (Tuesday) is not separated at all.
+  - False alarms on Tuesday and Wednesday (4–7 per benign hour) are much higher than on Monday calibration (1.33 per
+    hour). The threshold fixed on Monday does not carry over well to other days (benign traffic changes from day to
+    day).
+  - All of this is reported as found; nothing is tuned away. Baselines (Phase 5) will show whether simpler methods do
+    better or worse.
