@@ -1,4 +1,4 @@
-# Decision log — what we did and why
+﻿# Decision log — what we did and why
 
 For writing the final report (Chapter: Methodology / Implementation, and Limitations).
 One entry per decision. Each entry says **what** was decided, **why**, the **evidence** (a file that a script
@@ -52,7 +52,7 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
   192.168.10.8 inside the 15:04–15:45 scan interval (3.0 % of the 104,523 rows there).
 - **Evidence:** cleaning log §2b. **Decided:** group, 2026-12-06. **Source:** Our choice.
 
-### A8. Known label problem — Thursday Infiltration port scan labelled BENIGN (OPEN)
+### A8. Known label problem — Thursday Infiltration port scan labelled BENIGN (DECIDED 2026-12-25, see I.5)
 - **What:** 73,456 flows from 192.168.10.8 on Thursday 15:04–15:45 (to 411 IPs, 1,106 ports) are labelled BENIGN although
   the CIC page documents a port scan from this host at that time. Labels are **not** changed.
 - **Open:** evaluation treatment must be agreed with the supervisor **before** M5, without looking at detector scores.
@@ -89,10 +89,39 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 - **What:** A bin is positive if ≥ 1 attack-labelled flow starts in it. **Source:** Proposal.
 - **Result (10 s):** positive bins — Mon 0, Tue 736, Wed 358, Thu 403, Fri 711.
 
-### B4. Per-bin features (15)
+### B4. Per-bin features (15; 16 since 2026-12-25, see B4b)
 - **What:** `flows, fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes, mean_dur_us, syn_count, rst_count, uniq_src_ip,
   uniq_dst_ip, uniq_dst_port` + flow counts to service ports `port_53, port_443, port_80, port_123`.
 - **Source:** Proposal (feature types); exact list is ours, taken from the earlier prototype.
+
+### B4b. 16th feature `median_dur_us` added (2026-12-25, group decision)
+- **What:** the median Flow Duration of the flows starting in the bin, next to the existing mean (`mean_dur_us`).
+- **Why:** the proposal asks for "flow-duration summaries" (plural), so this is not a scope change. The mean is pulled
+  up by a few long flows; the median shows the typical flow. In the candidate check (`scripts/check_candidate_features.py`,
+  `results/candidate_features_check.txt`, 2026-12-07), run on **Monday fitting bins only**, it was the only candidate with
+  new information. Its largest |correlation| with the other 15 features was 0.42; FIN/PSH/ACK counts were 0.91–0.97 and
+  max duration 0.72, so those were not added. It loads mainly on PC3 (0.71).
+- **When:** before any metric on attack data was computed. No label and no attack day was used to choose it.
+- **Effect (everything re-run on 2026-12-25 with `make_bins`, `fit_pca`, `compute_components`, `calibrate` and
+  `m2_feasibility`):** k at 10 s went from 8 PCs (95.7 %) to 9 PCs (96.5 %); 60 s stayed at 7. Eligible bins are
+  unchanged. Numbers written before this date in C5, G2, H2, H3 and I.1 refer to 15 features. The current values are:
+
+  | Quantity (10 s, Monday) | 15 features (old) | 16 features (current) |
+  |---|---|---|
+  | PCA k (cumulative variance) | 8 (95.7 %) | 9 (96.5 %) |
+  | M2: median time per window | 2.2 ms | 2.3 ms |
+  | M2: slow modes that are real (per level) | 54–86 % | 53–85 % |
+  | Quantile (primary): p95 threshold; late/early | 0.989; 0.99 | 0.989; 0.99 |
+  | Quantile: calibration alarm episodes per hour | 0.99 (3) | 1.33 (4) |
+  | Quantile: fitting alarm episodes per hour | 0.33 (1) | 0.33 (1) |
+  | Quantile: share above threshold L2/L3/L4/L5/rem | 21/21/21/19/19 % | 21/21/19/19/21 % |
+  | MAD (secondary): p95 threshold; late/early | 4.885e4; 1.25 | 2.642e4; 0.87 |
+  | MAD: calibration / fitting alarm episodes per hour | 2.32 / 2.28 | 1.66 / 0.98 |
+  | MAD: share of L5 among bins above threshold | 98.2 % | 83.6 % (L2 16.4 %, others 0 %) |
+
+  The conclusion of H2 is unchanged: with MAD one component still decides most exceedances, and the remainder decides
+  none.
+- **Evidence:** `results/pca_10s_loadings.csv`, `results/m4_calibration.md`, `results/m2_feasibility.md`.
 
 ### B5. Service ports: 53, 443, 80, 123
 - **What:** Every destination port carrying ≥ 1 % of the Monday **fitting** flows.
@@ -129,7 +158,7 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 - **Why:** a zero-filled bin is a gap marker, not observed traffic. **Source:** Our choice.
 
 ### C5. PCA keeps 95 % explained variance
-- **What:** Smallest number of components reaching 95 %. **Result:** 10 s → **k = 8** (95.7 %); 60 s → k = 7 (96.5 %).
+- **What:** Smallest number of components reaching 95 %. **Result (15 features):** 10 s → k = 8 (95.7 %); 60 s → k = 7 (96.5 %). **Since 2026-12-25 (16 features, B4b): 10 s → k = 9 (96.5 %); 60 s → k = 7 (95.0 %).**
   PC1 alone explains 58 % at 10 s and loads almost equally on the volume features (flows, packets, bytes, SYN, port 53/443):
   it is an overall "traffic volume" component.
 - **Evidence:** `results/figures/pca_explained_variance.png`, `results/pca_10s_variance.csv`, `results/pca_10s_loadings.csv`.
@@ -198,8 +227,9 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 - Context for the report: the unsupervised mrDMD detector sees no attack at all before testing, so the RF is not
   disadvantaged relative to it. Thursday/Friday results are reported separately for families seen and unseen in RF
   training (proposal: seen vs unseen analysis).
-- **Open (supervisor):** may a secondary RF be refitted on Tuesday + Wednesday with the settings frozen from validation,
-  before testing? (Proposal says class weights come from training data only.) Primary result stays Tuesday-only.
+- **Decided 2026-12-25 (group, I.3):** no secondary refit on Tuesday + Wednesday. The proposal says class weights come
+  from training data only, and a refit would need an extra deviation. The primary result is Tuesday-only, and the
+  limitation is reported.
 
 ---
 
@@ -249,7 +279,7 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 - Code: `src/scoring.py`, `src/alarms.py`, `scripts/compute_components.py` (Mon–Wed only; Thu/Fri not touched),
   `scripts/calibrate.py`; tests `tests/test_scoring_alarms.py`. Numbers: `results/m4_calibration.md`.
 
-### H2. Finding: MAD normalisation is degenerate for the level components (OPEN, supervisor)
+### H2. Finding: MAD normalisation is degenerate for the level components (DECIDED 2026-12-25: quantile primary, MAD secondary, see I.1b)
 - On calibration bins the level energies are mostly near zero: median = MAD ≈ 1e-6 (L5) to 3e-4 (L3); remainder
   median 0.93, MAD 0.37. After normalisation the level scores reach 10^4–10^6, the remainder at most ~6.
 - Consequence: the max score is decided by L5 in **98.2 %** of calibration bins above the threshold (L2 1.8 %,
@@ -273,11 +303,41 @@ All numbers below come from the scripts named; rerun them to reproduce. Paramete
 ## D. Other fixed values that are our choice (not in the proposal)
 - Random seed 42.
 - `mad_eps = 1e-9` in robust normalisation (avoids division by zero).
-- Wilson interval level 95 % (proposal does not state the level; confirm with supervisor).
+- Wilson interval level 95 % (proposal does not state the level; group decision I.8).
 
 ---
 
 ## E. Open decisions (to be added here when decided)
-- Supervisor: secondary RF refit on Tuesday + Wednesday (E1.2).
-- Thursday scan evaluation treatment (A8, with supervisor).
-- D4: ethics determination (supervisor). D5: mrDMD nominal parameters (M2 feasibility check).
+- D4: ethics determination. This is still the supervisor's to answer, and the group cannot decide it (see I.4).
+- Everything else that was listed here was decided by the group on 2026-12-25 (section I).
+
+---
+
+## I. Group decisions taken without a supervisor reply (2026-12-25)
+
+**Context.** The 11 open questions (`notes/supervisor_questions.md`; PDF made by `scripts/make_supervisor_pdf.py`) were
+emailed on 2026-12-07 to Dr. Sathsara Dias for advice (TASKS Phase 4b). The group also asked about them repeatedly.
+By 2026-12-25 **no reply had come from anyone** (neither Dr. Dias nor the supervisor). To keep to the plan (progress
+presentation on 2027-02-02, about 75 % done by 1 Feb), the group decided as follows.
+**Rule used for every decision:** take the most conservative option, meaning the one closest to the accepted proposal,
+with no change of scope. Any new method is added only as a clearly labelled secondary analysis, never in place of the
+proposal's method. Every choice uses Monday data, labels, the attack schedule or reasoning only. Thursday and Friday
+are still unprocessed, so no decision can be affected by test results.
+
+**Revision.** If the supervisor answers before the M5 freeze, the answer replaces the decision below and the change is
+recorded here. After the freeze, nothing changes. Keep the sent emails and reminders as a record.
+
+| # | Topic | Group decision | Why it is safe to decide without the supervisor |
+|---|---|---|---|
+| I.1 | MAD normalisation degenerate (H2) | **CHANGED 2026-12-25 (same day, see I.1b): quantile is now PRIMARY and MAD secondary.** First decision: primary = proposal normalisation, secondary (labelled deviation) = quantile normalisation: each component is replaced by its empirical CDF value over the eligible Monday calibration bins. The issue is reported in Results/Limitations. | The pre-registered primary method is untouched. The deviation is added and reported next to the primary, not used in its place. It was chosen from Monday statistics before any Wednesday metric. |
+| I.1 result | (2026-12-25, Monday only) | Implemented as `fit_quantile_normaliser`, `quantile_normalise` and `quantile_aggregate` in `src/scoring.py`. The score is the CDF divided by n + 1. When components tie, the one furthest past its calibration maximum, relative to (max − median), is named. Threshold p95 = 0.989. Calibration: raw exceedance 4.9 %, alarm bins 0.3 %, 3 alarm episodes (0.99 per hour). Fitting: 1.0 %, 0.3 %, 1 episode (0.33 per hour). Among calibration bins above the threshold, the component giving the max is L2 20.8 %, L3 20.8 %, L4 20.8 %, L5 18.9 % and remainder 18.9 %, so no component dominates. Primary for comparison: L5 98.2 %. **Caution for the report:** these near-equal shares come from the method itself and are not evidence of detection quality. On the calibration data each quantile score is roughly uniform, so each of the 5 components is the max about 1/5 of the time (here 11, 11, 11, 10 and 10 of 53 bins). The result shows only that no component is favoured by its scale. Whether the attribution is informative can be judged only on attack data. Numbers: `results/m4_calibration.md`. | Wednesday was not used. Both variants go to the M5 freeze unchanged. |
+| I.1b | **Quantile normalisation becomes PRIMARY (2026-12-25)** | **Primary = quantile normalisation** (config `scoring.normalisation: quantile`). **Secondary = MAD normalisation as in the proposal** (`normalisation_secondary: mad`), reported as "as proposed". The level-1 ablation is run for both (`primary_level1_included`, `mad_level1_included`). | Reason: with MAD, L5 decides 98.2 % of the max scores above the threshold, so the detector works as an L5-only detector and Objective 5 (which level raised the alarm) carries no information. Quantile normalisation puts every component on the same 0–1 scale. The p95 threshold is also more stable: late/early ratio 0.99, against 1.25 for MAD. **Decided from Monday calibration data only, before any metric on attack data was computed and before the quantile score plot for Wednesday was made.** The Wednesday plot in `m4_scores.png` was made after this decision and is for illustration only. It is a method detail, not a scope change, and it is reported openly as a deviation from the proposal. || I.2 | mrDMD parameters (D5, G1, G2) | Keep the nominal π/4, 20 % delay and 5 levels. "Subsampling factor 4" = 4 × Nyquist (about 16 points per segment), documented as **our interpretation** of Kutz et al. (2016). Rank cap = none beyond the Hankel size. | The proposal asks for the nominal values to be justified by the M2 check, and M2 gave no reason to change them. The interpretation is stated openly in the report. |
+| I.3 | RF split (E1) | Train = Tuesday, validation = Wednesday (unchanged). **No secondary refit on Tuesday + Wednesday.** | The proposal says class weights come from training data only, and a refit would depart from that. Dropping it keeps the proposal as it is. |
+| I.4 | Ethics (D4) | **Not decided by the group.** The report keeps the proposal wording: no ethics determination made, no approval claimed. The group checks university procedures itself and keeps asking (supervisor, then module coordinator). | The work is offline, on public recorded data, with no human participants, so it can continue meanwhile. |
+| I.5 | Thursday scan labelled BENIGN (A8) | Option (c): **primary** = 15:04–15:45 excluded from the Thursday benign false-alarm denominator, with alarms in that interval reported separately. **Secondary** = evaluation exactly as labelled. Labels are not changed. | Both views are reported, so nothing is hidden. Fixed now, before any Thursday score exists. |
+| I.6 | Attempted labels, citation (D1, A9) | Cite Engelen et al. (2021) only as the source of the label. Justify the attack policy separately (a bin-level detector sees aggregated campaign traffic). | This is report wording, and the policy itself does not change. |
+| I.7 | Minimum episode size (D3) | Keep 10 flows (E0.3). | Already fixed from labels and Monday statistics. |
+| I.8 | Wilson interval level | 95 %. | The proposal does not give a level, and 95 % is the usual default. |
+| I.9 | Friday Bot = 102 episodes (E0.2) | Report episode recall **pooled (as in the proposal) and per attack family**. The episode rule stays unchanged. | This adds information and changes no rule. |
+| I.10 | Demo / UI | No demo is planned. The final presentation uses offline figures and tables. A replay of recorded data is added only if requested. | A demo is not in the proposal. |
+| I.11 | Real-time use | Out of scope. A replay-based streaming evaluation is mentioned as future work only. | Same as the proposal. |

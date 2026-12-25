@@ -1,4 +1,4 @@
-"""
+﻿"""
 Build the PDF of open questions (request for advice), with figures. Run after the M1-M4 scripts:
     python scripts/make_supervisor_pdf.py --to "Dr. Sathsara Dias"
 (--to is optional; without it the PDF names no recipient.)
@@ -86,7 +86,7 @@ def fig_split(cfg, res, out):
     ax.tick_params(axis="y", length=0)
     handles = [plt.Rectangle((0, 0), 1, 1, facecolor="#777777", edgecolor="white", hatch="////",
                              label="first 60 min of a partition (no complete window)"),
-               plt.Rectangle((0, 0), 1, 1, color=EPISODE, label="primary attack episode (≥ 10 flows)")]
+               plt.Rectangle((0, 0), 1, 1, color=EPISODE, label="primary attack episode (â‰¥ 10 flows)")]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(out, dpi=170)
@@ -95,7 +95,7 @@ def fig_split(cfg, res, out):
 
 def fig_mad(cfg, res, out):
     size = cfg["binning"]["bin_size"]
-    model = json.loads((res / "models" / f"calibration_{size}.json").read_text(encoding="utf-8"))["primary"]
+    model = json.loads((res / "models" / f"calibration_{size}.json").read_text(encoding="utf-8"))["mad_proposal"]
     norm = model["normaliser"]
     comps = norm["components"]
     mon = pd.read_csv(res / "components" / f"Monday_{size}.csv", index_col="bin_start", parse_dates=True)
@@ -118,7 +118,7 @@ def fig_mad(cfg, res, out):
     ax.set_yscale("log")
     for i, v in enumerate(p95.values):
         ax.text(i, v * 1.3, f"{v:,.0f}", ha="center", fontsize=8)
-    ax.set_title("(b) 95th percentile of the normalised score\n(x − median)/(1.4826·MAD)", fontsize=9)
+    ax.set_title("(b) 95th percentile of the normalised score\n(x âˆ’ median)/(1.4826Â·MAD)", fontsize=9)
     ax = axes[2]
     ax.bar(x, share.values * 100, color=cols)
     for i, v in enumerate(share.values):
@@ -141,7 +141,7 @@ def fig_episode_sizes(cfg, res, out):
     edges = np.logspace(0, np.log10(ep.flows.max()) + 0.1, 30)
     fig, ax = plt.subplots(figsize=(8, 3))
     ax.hist(ep.flows[ep.flows < m], bins=edges, color="#c8c8c8", label=f"small (< {m} flows): {int((ep.flows < m).sum())}")
-    ax.hist(ep.flows[ep.flows >= m], bins=edges, color=EPISODE, label=f"primary (≥ {m} flows): {int((ep.flows >= m).sum())}")
+    ax.hist(ep.flows[ep.flows >= m], bins=edges, color=EPISODE, label=f"primary (â‰¥ {m} flows): {int((ep.flows >= m).sum())}")
     ax.axvline(m, color="#333333", ls="--", lw=1)
     ax.text(m * 1.08, ax.get_ylim()[1] * 0.9, f"{m} flows", fontsize=8)
     ax.set_xscale("log")
@@ -204,11 +204,11 @@ def main(recipient=""):
     P = lambda t: Paragraph(t, body)                     # noqa: E731
     S = []
     # ---------------- page 1: title, status, summary ----------------
-    to_line = f"To: {recipient} · " if recipient else ""
+    to_line = f"To: {recipient} Â· " if recipient else ""
     S += [Paragraph("Open questions and request for advice", h1),
           Paragraph("<b>Multi-Resolution Dynamic Mode Decomposition with Principal Component Analysis for "
                     "Interpretable Network Intrusion Detection</b>", body),
-          Paragraph("IIT 474-6 Research Project · Group 15 (S.V. Uduwana, T.M.M.G.I.U. Thennakoon) · "
+          Paragraph("IIT 474-6 Research Project Â· Group 15 (S.V. Uduwana, T.M.M.G.I.U. Thennakoon) Â· "
                     f"{to_line}{date.today():%d %B %Y}", small),
           Spacer(1, 8),
           Paragraph("Where we are", h2),

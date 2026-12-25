@@ -1,4 +1,4 @@
-"""
+﻿"""
 Turn one day of flows into a regular time series of bins (Objective 1).
 
 Input: the sorted, cleaned flow table from src.loader.load_day.
@@ -29,6 +29,7 @@ FEATURES = {
     "fwd_bytes":     ("Total Length of Fwd Packet", "sum"),
     "bwd_bytes":     ("Total Length of Bwd Packet", "sum"),
     "mean_dur_us":   ("Flow Duration", "mean"),
+    "median_dur_us": ("Flow Duration", "median"),   # added 2026-12-25 (DECISIONS B4b)
     "syn_count":     ("SYN Flag Count", "sum"),
     "rst_count":     ("RST Flag Count", "sum"),
     "uniq_src_ip":   ("Src IP", "nunique"),
@@ -74,7 +75,7 @@ def make_bins(df, cfg, bin_size):
     num = [c for c in out.columns if c != "attack_labels"]
     out[num] = out[num].fillna(0)
 
-    int_cols = [c for c in num if c != "mean_dur_us"]
+    int_cols = [c for c in num if c not in ("mean_dur_us", "median_dur_us")]
     out[int_cols] = out[int_cols].astype("int64")
     out["label"] = (out["attack_flows"] >= cfg["labels"]["bin_positive_min_attack_flows"]).astype("int8")
     out.index.name = "bin_start"

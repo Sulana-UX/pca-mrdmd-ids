@@ -1,4 +1,4 @@
-# CLAUDE.md — Project brief for the coding agent
+﻿# CLAUDE.md — Project brief for the coding agent
 
 Read this file fully before doing anything. It replaces a long earlier chat that you cannot see.
 If something here conflicts with the accepted proposal (`docs/RESEARCH_PROPOSAL_Group15_final.pdf`, the final submitted version,
@@ -106,6 +106,8 @@ features, 120-minute window, expanding causal-window analysis, **any additional 
   The remainder is a separate category, not a level.
 - Energy per component = sum of squares / number of retained PCs; use `log(1 + energy)`.
 - Robust normalisation per component, from **Monday calibration** windows: `(x − median) / (1.4826 · MAD + eps)`.
+  **DEVIATION 2026-12-25 (DECISIONS I.1b):** primary = quantile normalisation (empirical CDF over Monday calibration);
+  the MAD formula above is the secondary 'as proposed' variant (MAD is ~0 for levels, so L5 dominated 98 % of exceedances).
 - Primary score of a bin = **max** normalised component score (record which one). Sum aggregation is secondary.
 - Threshold = **95th percentile** of calibration scores (99th secondary). Report threshold stability across the
   earlier vs later half of calibration scores. Report instability, do not hide it.

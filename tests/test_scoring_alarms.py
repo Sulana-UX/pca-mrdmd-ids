@@ -56,3 +56,19 @@ def test_merging_gap_of_two_bins():
     assert len(ep) == 2
     assert ep.loc[0, "detection_time"] == idx[1] + pd.Timedelta("10s")
     assert ep.loc[0, "end"] == idx[5] + pd.Timedelta("10s") and ep.loc[0, "n_alarm_bins"] == 3
+
+
+def test_quantile_normaliser_same_scale_and_tie_break():
+    import numpy as np
+    import pandas as pd
+    from src.scoring import fit_quantile_normaliser, quantile_normalise, quantile_aggregate
+    rng = np.random.default_rng(0)
+    cal = pd.DataFrame({"L5": rng.normal(0, 1e-6, 999), "remainder": rng.normal(1, 0.4, 999)})
+    qn = fit_quantile_normaliser(cal, ["L5", "remainder"])
+    F = quantile_normalise(cal, qn)
+    assert F.min().min() > 0 and F.max().max() < 1                   # 0-1 scale for every component
+    assert abs(F["L5"].median() - F["remainder"].median()) < 0.01     # same scale despite very different spread
+    # both components above their calibration max -> tie; remainder is further past its range
+    new = pd.DataFrame({"L5": [cal.L5.max() * 1.01], "remainder": [cal.remainder.max() + 5]})
+    s, src = quantile_aggregate(quantile_normalise(new, qn), new, qn)
+    assert s.iloc[0] == 999 / 1000 and src.iloc[0] == "remainder"

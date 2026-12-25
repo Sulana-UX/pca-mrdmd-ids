@@ -98,3 +98,10 @@ def test_unknown_feature_name_is_rejected():
     cfg["features"]["per_bin"] = ["flows", "typo"]
     with pytest.raises(ValueError):
         feature_names(cfg)
+
+
+def test_median_duration_is_robust_to_one_long_flow():
+    b = make_bins(flows([("09:00:01", "a", "x", 80, "BENIGN", 1), ("09:00:02", "a", "x", 80, "BENIGN", 2),
+                         ("09:00:03", "a", "x", 80, "BENIGN", 300)]), CFG, "10s")
+    row = b.iloc[0]
+    assert row["median_dur_us"] == 2 and row["mean_dur_us"] == 101

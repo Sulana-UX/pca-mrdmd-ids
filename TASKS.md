@@ -1,8 +1,18 @@
-# TASKS.md — ordered work plan
+﻿# TASKS.md — ordered work plan
 
 Tick items as they are done. Each phase ends with something the user can see (a file, a plot, a printed table).
 Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinhala with English technical terms.
 
+## Timeline to the progress presentation (2 Feb 2027; ~75 % done by 1 Feb) — set 2026-12-25
+| Week | Dates | Work | Ends with |
+|---|---|---|---|
+| 1 | 26 Dec – 1 Jan | Quantile secondary variant (I.1); `src/evaluate.py` (bin metrics, alarm-bin FPR, false-alarm episodes/h, episode recall + Wilson, delay, evaluation states); mrDMD detector on Wednesday as a pre-test check | metrics table for Wednesday |
+| 2 | 2 – 8 Jan | Baselines: PCA-SPE, single-level DMD, RF aggregated, RF on PCA (train Tue, validate Wed) | baseline table on Wednesday |
+| 3 | 9 – 15 Jan | **M5 freeze** (`results/frozen_config.yaml` + reasons), then Thu/Fri components and held-out evaluation **once** | held-out results table |
+| 4 | 16 – 22 Jan | Core ablations (single-level vs mrDMD; level 1 in/out); interpretability (Phase 6) | ablation + dominant-level figures |
+| 5 | 23 Jan – 1 Feb | Presentation slides, rehearsal; 1–2 secondary analyses only if time | slides |
+
+Rule: if a week slips, cut secondary analyses, never the freeze-before-test rule.
 ## Phase 0 — Setup (first session)
 - [x] Create a Python virtual environment; install `numpy pandas scipy scikit-learn matplotlib pyyaml pytest pydmd`. (2026-12-06, pinned in `requirements.txt`)
 - [x] `git init`, check `.gitignore` keeps raw data and results out of git. (2026-12-06)
@@ -22,7 +32,7 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       Write everything to a **cleaning log** (`results/cleaning_log.md`). (`scripts/cleaning_audit.py`, 2026-12-06)
 - [x] Decide: exact duplicate rows (3,141 Thu, 2 Fri) keep or drop. **Keep** (2026-12-06; all Thursday copies are inside
       the 15:04-15:45 scan interval; reasons in cleaning log §2b).
-- [ ] Supervisor: Thursday Infiltration port scan (73,456 flows from 192.168.10.8, 15:04-15:45) labelled BENIGN —
+- [x] (Group decision 2026-12-25, DECISIONS I.5: excluded from benign denominator as primary, as labelled as secondary) Thursday Infiltration port scan (73,456 flows from 192.168.10.8, 15:04-15:45) labelled BENIGN —
       evaluation treatment must be fixed before M5 (cleaning log §2a).
 - [x] Resolve discrepancy **D1** (attempted-label policy) with the user; implement as a config switch.
 - [x] Build 10 s bins (and 60 s) for Monday–Friday with the features in `CLAUDE.md` §4, zero-fill empty bins, mark them.
@@ -39,7 +49,7 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       `src/features.py`, `src/pca.py`, `scripts/fit_pca.py`, `tests/test_pca.py`.)
 - [x] Decide and record the supervised train/validation boundary from attack schedule and label counts (not validation performance).
       (2026-12-06: train = Tuesday, validation = Wednesday, whole days; `DECISIONS.md` E1. Supervisor: optional
-      secondary RF refit on Tue + Wed with frozen settings.)
+      secondary RF refit on Tue + Wed with frozen settings → group decision 2026-12-25 (DECISIONS I.3): no refit.)
 - [x] Show the user: plots of Monday–Friday traffic with attack intervals, and the PCA explained-variance curve.
       (2026-12-06: `scripts/plot_traffic.py` → `results/figures/traffic_overview.png`, `traffic_<day>.png`;
       observations in `DECISIONS.md` F.)
@@ -51,7 +61,7 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
       with synthetic tests — this also covers most of Phase 3.)
 - [x] Write a short feasibility note: do the levels behave sensibly, what is the cost per window, which parameters look workable.
       (`notes/M2_feasibility_note.md`; `DECISIONS.md` G.)
-- [ ] Group/supervisor: agree D5 (nominal values kept?), our reading of "subsampling factor 4", rank cap = none.
+- [x] (Group decision 2026-12-25, DECISIONS I.2) agree D5 (nominal values kept?), our reading of "subsampling factor 4", rank cap = none.
 
 ## Phase 3 — Hankel-DMD and mrDMD (Objective 2, milestone M3)
 (Done during M2, commit f9f1af0; ticked 2026-12-07 after `pytest`: 37 passed.)
@@ -60,14 +70,15 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 - [x] `mrdmd.py`: recursive slow-mode removal, level count rule (> 16 snapshots in the deepest segment), contained-window rule.
 - [x] **Tests** (`tests/test_mrdmd.py`): synthetic signal = slow sinusoid + fast burst + noise; slow part must land in level 1 and the burst in deeper levels;
       windows never cross partition boundaries; reconstruction error behaves as expected. Cross-check with PyDMD.
-- [x] Show the user a plot like "window → level 1, 2, 3, remainder" for a normal and for an attack window. (`results/figures/m2_levels.png`)
+- [x] Show the user a plot like "window → level 1, 2, 3, remainder" for a normal and for an attack window.
+      (`results/figures/m2_levels.png`)
 
 ## Phase 4 — Detector and calibration (Objective 3, milestone M4)
 - [x] `scoring.py`: level-wise residuals, energy, `log(1+energy)`, median/MAD normalisation from calibration windows only.
 - [x] Primary score = max over levels 2+ and the remainder (record the source); sum aggregation as a secondary option.
 - [x] Threshold = 95th percentile on calibration scores; threshold-stability report (early vs late half).
       (2026-12-06: `scripts/compute_components.py`, `scripts/calibrate.py`, `results/m4_calibration.md`; DECISIONS H.)
-- [ ] **Supervisor: MAD normalisation degenerate for level components (L5 decides 98 % of exceedances) — keep or
+- [x] (Group decision 2026-12-25, DECISIONS I.1: proposal method primary + quantile normalisation secondary) **MAD normalisation degenerate for level components (L5 decides 98 % of exceedances) — keep or
       documented deviation? (DECISIONS H2). Decide from Monday data only.**
       Note (2026-12-06): Monday morning (fitting) is busier than the afternoon (calibration): median flows per 10 s bin
       50–115 per half hour before 13:00 vs 24–72 after. Check and report whether this shifts calibration scores; do not tune it away.
@@ -80,10 +91,12 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 - [x] Candidate-feature check on Monday fitting bins (`scripts/check_candidate_features.py`): only `median_dur_us` adds information.
 - [x] Sinhala study guide for the group (`results/study/Group15_study_guide_si.pdf`).
 - [ ] Commit and push the pending changes (2 unpushed commits + new scripts).
-- [ ] **Reply from Dr. Dias expected 2026-12-20.** Record each answer in `DECISIONS.md` as "advice from Dr. Dias".
-- [ ] Decide `median_dur_us` (16th feature) → if yes: config, `src/binning.py`, refit PCA, re-run M2 + M4, update DECISIONS B4/C5.
-- [ ] Apply Q1 decision (MAD vs quantile normalisation), Q5 (Thursday scan), Q6–Q9 wording/reporting choices.
-- [ ] Scope-related answers (Q1 deviation, Q4 ethics, Q10–Q11) still need the supervisor's written OK (CLAUDE.md §0).
+- [x] Reply from Dr. Dias expected 2026-12-20. **No reply from anyone by 2026-12-25**, so the group decided itself (DECISIONS I).
+- [x] Decide `median_dur_us` (16th feature): **added 2026-12-25** (DECISIONS B4b). Bins, PCA (k = 9 at 10 s), M2 and M4 re-run; 39 tests pass.
+- [x] Q1–Q3 applied 2026-12-25 (quantile primary, I.1b; mrDMD values kept, I.2; no RF refit, I.3). Q5–Q9: decided in DECISIONS I, applied when the evaluation code is written.
+- [ ] Q4 ethics: no approval claimed; check university procedure. Q1 deviation, Q10–Q11: decided by the group (I.1b, I.10, I.11); inform the supervisor by email when possible.
+
+- [x] Implement quantile normalisation as the labelled secondary variant (DECISIONS I.1), from Monday calibration only. (2026-12-25: no component dominates, about 19-21 % each; 0.99 false-alarm episodes per hour on calibration)
 
 ## Phase 5 — Baselines and evaluation (Objective 4, milestones M5–M6)
 - [ ] Baselines: PCA-subspace SPE, single-level DMD, RF on aggregated features, RF on PCA features (time-blocked validation).
@@ -106,16 +119,7 @@ Always keep `CLAUDE.md` rules: no leakage, no invented results, explain in Sinha
 - [ ] Results tables/figures generated by scripts (no manual copying). Export to CSV/PNG for the report.
 - [ ] A `REPRODUCE.md` that lists the exact commands, config, data versions and commit used for each reported number.
 
-## Proposed timeline (set 2026-12-07; official plan dates in brackets)
-| Weeks | Work | Milestone |
-|---|---|---|
-| Dec 7–13 | Commit + push; evaluation code (metrics, states, Wilson, delay) + tests | – |
-| Dec 14–20 | SPE + single-level DMD baselines; quantile normalisation as a config option. Dias reply 12/20 | – |
-| Dec 21–Jan 3 | Apply Dias answers (median_dur refit if chosen); RF baselines (train Tue, validate Wed). Holiday buffer | M4 final (Feb) |
-| Jan 4–17 | All methods on Wednesday validation; seen/unseen families; write frozen config + reasons | **M5 freeze ~Jan 17** (Mar) |
-| Jan 18–31 | One held-out Thu/Fri run; core ablations; results tables/figures | M6 (Apr) |
-| Feb–Mar | Interpretability (Obj. 5); secondary analyses in priority order | M7 (May) |
-| Apr–Jun | Report writing, REPRODUCE.md, presentation | M8 (Jun) |
+(The 2026-12-07 timeline was replaced on 2026-12-25 by the timeline at the top of this file.)
 
 ## Not now (parked, see `CLAUDE.md` §9)
 - UGR'16 secondary validation, CSE-CIC-IDS2018, any additional dataset. Only after the user says the supervisor approved.
