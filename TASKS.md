@@ -99,7 +99,7 @@ Rule: if a week slips, cut secondary analyses, never the freeze-before-test rule
 - [x] Implement quantile normalisation as the labelled secondary variant (DECISIONS I.1), from Monday calibration only. (2026-12-25: no component dominates, about 19-21 % each; 0.99 false-alarm episodes per hour on calibration)
 
 ## Phase 5 — Baselines and evaluation (Objective 4, milestones M5–M6)
-- [ ] Baselines: PCA-subspace SPE, single-level DMD, RF on aggregated features, RF on PCA features (time-blocked validation).
+- [x] (2026-12-25: `src/baselines.py`, `scripts/baselines.py`, DECISIONS K) Baselines: PCA-subspace SPE, single-level DMD, RF on aggregated features, RF on PCA features (time-blocked validation).
 - [x] (2026-12-25: `src/evaluate.py`, `scripts/evaluate_pretest.py`, DECISIONS J) Metrics: bin-level (precision, recall, F1, PR-AUC, ROC-AUC), alarm-bin FPR, false-alarm episodes per eligible benign hour,
       episode recall + Wilson intervals, detection delay. Evaluation states: Active / Post-attack tail / Eligible benign.
 - [ ] Seen vs unseen attack families where labels permit.

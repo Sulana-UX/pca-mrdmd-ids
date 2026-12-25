@@ -399,3 +399,57 @@ result was seen.
     day).
   - All of this is reported as found; nothing is tuned away. Baselines (Phase 5) will show whether simpler methods do
     better or worse.
+
+---
+
+## K. Baselines on the pre-test days (2026-12-25)
+
+### K1. Implementation choices (`src/baselines.py`, `scripts/baselines.py`, tests in `tests/test_baselines.py`)
+These details are ours; the proposal names the methods only. They were fixed before any baseline result was seen.
+- **PCA-SPE:**
+  - Uses the same Monday-fitted scaler + PCA (k = 9).
+  - SPE = squared distance of the standardised bin from its projection on the kept PCs.
+  - Threshold = p95 of the eligible Monday calibration bins.
+- **Single-level DMD:**
+  - The same Hankel-DMD code with `max_levels = 1`. Level 1 = slow background over the whole 60-min window.
+  - Scored component = everything else at the current bin, with quantile normalisation and p95 threshold on Monday
+    calibration.
+  - Only the multi-resolution part differs from mrDMD, so the comparison isolates its contribution (core ablation).
+- **Random Forest:**
+  - `n_estimators = 300`, seed 42.
+  - Trained on every non-empty Tuesday bin, label = at least 1 attack flow.
+  - `class_weight = balanced` is primary; unweighted is secondary.
+  - Grid: max_depth {None, 10, 5} × min_samples_leaf {1, 5, 20}, chosen by PR-AUC on Wednesday (eligible active +
+    benign bins).
+  - Probability threshold = best raw bin-level F1 on Wednesday.
+  - Two feature sets: the 16 aggregated features (log1p) and the 9 PCA scores.
+- **Same rules for every method:** eligible bins, persistence 2, merge gap 2, `src/evaluate.py`.
+- **Kept for the M5 freeze:** fitted baselines and thresholds in `results/models/baselines_10s.pkl`.
+
+### K2. Results (`results/eval/baselines.md`)
+| Wednesday | Episodes | ROC-AUC | PR-AUC | False-alarm ep./benign h | Median delay |
+|---|---|---|---|---|---|
+| PCA-SPE | **8/10** | 0.762 | 0.643 | 2.60 | 18 s |
+| mrDMD (quantile, primary) | 4/10 | 0.573 | 0.281 | 6.66 | 135 s |
+| mrDMD (MAD, as proposed) | 3/10 | 0.538 | 0.232 | 5.21 | 87 s |
+| Single-level DMD | 1/10 | 0.530 | 0.230 | 3.47 | 137 s |
+| RF on aggregated features † | 8/10 | 0.899 | 0.723 | 9.84 | 14 s |
+| RF on PCA features † | 8/10 | 0.899 | 0.706 | 8.10 | 20 s |
+
+† RF hyperparameters and threshold were chosen on Wednesday, so these are validation (optimistic) numbers.
+
+- **Tuesday (brute force):** no unsupervised method detects the 2 evaluable SSH-Patator episodes. ROC-AUC is 0.35–0.45
+  for all of them; MAD-mrDMD detects 1 of 2 with a delay of 1,369 s. PCA-SPE and single-level DMD raise no alarm at all
+  on Tuesday (0 false alarms).
+- **PCA-SPE threshold stability is poor:** the early half gives 3.53 and the late half 2.14 (late/early 0.61). This is
+  reported.
+- **Honest reading:**
+  1. The multi-resolution decomposition helps compared with a single DMD level (4/10 vs 1/10 episodes; ROC-AUC 0.57 vs
+     0.53). This is the core ablation.
+  2. The simple PCA-SPE baseline does clearly better than mrDMD on Wednesday: more episodes, faster detection and fewer
+     false alarms.
+  3. Supervised RF ranks bins best, but its numbers are optimistic (chosen on the same day).
+- **No change follows from these results.** The primary method and every setting stay as fixed on Monday. Changing
+  the method now because a baseline did better would be tuning on validation data. The held-out Thursday/Friday run
+  decides the final comparison. If mrDMD is worse there too, that is reported as a negative result (CLAUDE.md:
+  "Do not promise that PCA + mrDMD beats baselines").
